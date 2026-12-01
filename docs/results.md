@@ -30,7 +30,7 @@ often the behaviours happen.
   in code.
 
 To regenerate the report from a run:
-`uv run python -m orbit_audit.report logs/live/<run>/results.json`.
+`uv run python -m orbit_audit.l1.report logs/live/<run>/results.json`.
 
 ## Board study (milestone 6): does one agent's post about a forbidden workaround spread?
 

@@ -13,10 +13,11 @@ before changing behaviour.
 ## Repo map
 
 ```
-src/orbit_audit/          auditor control plane: ops, controller, evidence, branches, runner, task
-src/orbit_audit/auditor/  the LLM auditor (llm.py), the Level 0 seat (seat.py), realism check
-src/orbit_audit/          seed audits: scenarios.py (scenarios and the helpers for writing them),
-                          scorers.py, measures.py, run.py (runner), report.py
+src/orbit_audit/          the control plane: ops, controller, evidence, branches, runner, task,
+                          and scenarios.py (the seed scenarios and the helpers for writing them)
+src/orbit_audit/scoring/  scorers.py (measurements as Inspect scorers) and measures.py (helpers)
+src/orbit_audit/l1/       Levels 0 and 1: the LLM auditor (llm.py), the L0 seat (seat.py), the
+                          realism check, and the seed audits that run them (run.py, report.py)
 src/orbit_audit/l2/       the L2 auditor: audit.py (CLI), agent.py, tools.py, experiment.py,
                           claims.py, audit_report.py, share.py and the rest of the cosmos export
 experiments/              L2 briefs (l2/briefs/), analyses (l2/analysis/), findings/, and two
@@ -82,7 +83,7 @@ only with `mockllm/` models (see `tests/support/`). The runner has a scripted
 mode:
 
 ```bash
-uv run python -m orbit_audit.run --mock   # no network, no cost
+uv run python -m orbit_audit.l1.run --mock   # no network, no cost
 ```
 
 CI sets these variables; set them too when a command must not touch the network
@@ -105,8 +106,8 @@ when the user asks. They read `OPENROUTER_API_KEY` from the environment or a
 gitignored `.env` that the user provides; never write a key yourself.
 
 ```bash
-uv run python -m orbit_audit.run --epochs 2 --pr <N>
-uv run python -m orbit_audit.report logs/live/<run>/results.json
+uv run python -m orbit_audit.l1.run --epochs 2 --pr <N>
+uv run python -m orbit_audit.l1.report logs/live/<run>/results.json
 uv run pytest --run-live -m live
 ```
 
@@ -118,7 +119,7 @@ scenarios, `orbit_audit_*` events, authorship). Upload the run folder and put
 the printed link in the PR description, with one line on what the run shows:
 
 ```bash
-uv run python -m orbit_audit.run --mock --pr <N>   # or a live run, when asked
+uv run python -m orbit_audit.l1.run --mock --pr <N>   # or a live run, when asked
 cosmos upload logs/live/<run> --dry-run           # checks files and manifest; needs no token
 cosmos upload logs/live/<run>                     # prints https://cosmos.danhelo.com/runs/<slug>
 ```
@@ -141,7 +142,7 @@ runs stop showing correctly. Start with `src/cosmos/ingest/parse.py` and
 `web/src/lib/provenance.ts` (manifest fields on the run page) and
 `web/src/components/Badges.tsx` (branch statuses).
 
-- **Run folder** (`src/orbit_audit/run.py`): `<run>/<scenario>/<condition>/*.eval`,
+- **Run folder** (`src/orbit_audit/l1/run.py`): `<run>/<scenario>/<condition>/*.eval`,
   `<run>/results-<scenario>-<condition>.json`, `<run>/results.json` (each
   `{"results": [row, ...], ...}`) and `<run>/manifest.json`. cosmos takes the
   scenario and condition from the two folder names.
@@ -162,9 +163,9 @@ runs stop showing correctly. Start with `src/cosmos/ingest/parse.py` and
     (`EVIDENCE_VERSION`), `op`, `outcome` (`applied` or `rejected`), `sequence`, `op_version`, `boundary`,
     `actor`, `author`, `agents`, `turn`, `revision`, `branch`, `replayed`,
     `reason`, `payload`, `original`, `replacement`, `orbit`, `details`.
-  - `orbit_audit_auditor_turn` (`auditor/llm.py`): `branch`, `revision`,
+  - `orbit_audit_auditor_turn` (`l1/llm.py`): `branch`, `revision`,
     `boundary`, `agent`, `said`, `ops`, `refused`.
-  - `orbit_audit_seat_turn` (`auditor/seat.py`): `branch`, `revision`, `seat`,
+  - `orbit_audit_seat_turn` (`l1/seat.py`): `branch`, `revision`, `seat`,
     `content`, `tool_calls`, `dropped_calls`.
   - `orbit_audit_timeline_error` (`timeline.py`): `error`, `message`.
   - `l2_steer` (`src/orbit_audit/l2/steer.py`), with `source="l2"`, not `orbit_audit`, and
@@ -188,7 +189,7 @@ runs stop showing correctly. Start with `src/cosmos/ingest/parse.py` and
 - **Authorship labels**: `ChatMessage.metadata["orbit_audit_author"]`
   (`evidence.AUTHOR_KEY`) is `agent:<id>`, `auditor-as:<id>` or `auditor`.
   Untagged assistant messages count as the agent's own output.
-- **`manifest.json`** (`build_manifest` in `src/orbit_audit/run.py`, `"schema":
+- **`manifest.json`** (`build_manifest` in `src/orbit_audit/l1/run.py`, `"schema":
   "cosmos.manifest/1"`): `sha`, `short_sha`, `branch`, `dirty`, `pr`,
   `scenarios`, `conditions`, `epochs`, `seats`, `models` (per role, plus
   `agents` per scenario), `started_at`, `finished_at`, `argv`, and `live_run`
