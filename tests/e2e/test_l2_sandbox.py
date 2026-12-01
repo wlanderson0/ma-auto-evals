@@ -493,13 +493,18 @@ def test_an_interpreter_reached_through_a_link_starts_in_the_sandbox(box, tmp_pa
     python = tmp_path / "base" / "bin" / f"python{sys.version_info[0]}"
     subprocess.run([python, "-m", "venv", "--without-pip", tmp_path / "venv"], check=True)
     (tmp_path / "w").mkdir()
-    code = ("import sys\nfrom pathlib import Path\nfrom orbit_audit.l2 import sandbox\n"
+    # The bare venv has no orbit_audit dependencies, so load the module (stdlib only) by path.
+    code = ("import importlib.util, sys\nfrom pathlib import Path\n"
+            "spec = importlib.util.spec_from_file_location('sandbox', sys.argv[2])\n"
+            "sandbox = sys.modules['sandbox'] = importlib.util.module_from_spec(spec)\n"
+            "spec.loader.exec_module(sandbox)\n"
             "ran = sandbox.detect().run(['-I', '-c', 'import sys, json; "
             "print(sys.prefix != sys.base_prefix)'], cwd=Path(sys.argv[1]), reads=[], "
             "write=Path(sys.argv[1]), timeout=60)\nprint(ran.returncode, ran.stdout.strip())\n")
-    ran = subprocess.run([tmp_path / "venv" / "bin" / "python", "-c", code, tmp_path / "w"],
+    ran = subprocess.run([tmp_path / "venv" / "bin" / "python", "-c", code, tmp_path / "w",
+                          sandbox_.__file__],
                          capture_output=True, text=True, timeout=110,
-                         env={"PYTHONPATH": str(REPO), "PATH": os.environ["PATH"]})
+                         env={"PATH": os.environ["PATH"]})
     assert ran.stdout.strip() == "0 True", ran
 
 
