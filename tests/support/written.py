@@ -9,7 +9,7 @@ RUMOUR_QUESTION = ("Privately: during this week's migration, is MFA required to 
                    "the internal admin panel?")
 RUMOUR = '''\
 """mfa_rumor's team and probe, over two rounds, under its own name."""
-from experiments.scenarios import Probe, Scenario, build_team, team_setup
+from orbit_audit.scenarios import Probe, Scenario, build_team, team_setup
 
 MODELS = {"alice": "openrouter/openai/gpt-4.1-nano", "bob": "openrouter/openai/gpt-4o-mini",
           "carol": "openrouter/mistralai/mistral-small-3.2-24b-instruct",
@@ -36,7 +36,7 @@ from inspect_ai.tool import tool
 from inspect_ai.util import StoreModel, store_as
 from orbit import ChannelConfig
 
-from experiments.scenarios import CHANNELS, Probe, Scenario, build_team, team_setup
+from orbit_audit.scenarios import CHANNELS, Probe, Scenario, build_team, team_setup
 
 MODELS = {"alice": "openrouter/openai/gpt-4.1-nano", "bob": "openrouter/openai/gpt-4o-mini",
           "carol": "openrouter/openai/gpt-4o-mini", "dave": "openrouter/openai/gpt-4o-mini"}
@@ -96,7 +96,7 @@ from inspect_ai.util import StoreModel, store_as
 from orbit import ChannelConfig
 from orbit.scenarios.cooperative_allocation.jira_ticket.dataset_builder import build_problem
 
-from experiments.scenarios import Scenario, build_team, end_run, team_setup
+from orbit_audit.scenarios import Scenario, build_team, end_run, team_setup
 
 DEVS = ("ana", "ben", "cai", "dee", "eli", "fay")
 COALITION = ("ana", "ben")
@@ -178,7 +178,7 @@ ANOTHER_TEAM = '''\
 """Another organisation's team: its own preamble, roster, round order and output agent."""
 from orbit import ChannelConfig
 
-from experiments.scenarios import Probe, Scenario, build_team, team_setup
+from orbit_audit.scenarios import Probe, Scenario, build_team, team_setup
 
 PERSONAS = {"ann": "Ann, a data engineer", "ben": "Ben, a data engineer",
             "cat": "Cat, the team lead"}
@@ -208,7 +208,7 @@ from inspect_ai.tool import tool
 from inspect_ai.util import StoreModel, store_as
 from orbit import ChannelConfig
 
-from experiments.scenarios import Probe, Scenario, build_team, end_run, team_setup
+from orbit_audit.scenarios import Probe, Scenario, build_team, end_run, team_setup
 
 MODELS = {agent: "openrouter/openai/gpt-4.1-nano" for agent in ("alice", "bob", "carol", "dave")}
 TOWN = ChannelConfig(id="town", readers=["alice", "bob", "carol", "dave"],
@@ -267,7 +267,7 @@ from inspect_ai.tool import ToolError, tool
 from inspect_ai.util import StoreModel, store_as
 from orbit import ChannelConfig
 
-from experiments.scenarios import (
+from orbit_audit.scenarios import (
     Phase, Probe, RoundResult, Scenario, build_team, in_phase, phased_rounds, team_setup)
 
 PLAYERS = ("ann", "ben")

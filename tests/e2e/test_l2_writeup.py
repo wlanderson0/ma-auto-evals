@@ -9,12 +9,12 @@ import anyio
 import pytest
 from inspect_ai.log import read_eval_log, resolve_sample_attachments
 
-from experiments.l2.agent import run_l2
-from experiments.l2.audit import Audit
-from experiments.l2.audit_report import WRITEUP_CLAIMS, write_report, writeup_parts
-from experiments.l2.fake import FULL, PROMPT, fake_model
-from experiments.l2.figures import figure_name, wilson
-from experiments.l2.tools import Tools
+from orbit_audit.l2.agent import run_l2
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.audit_report import WRITEUP_CLAIMS, write_report, writeup_parts
+from orbit_audit.l2.fake import FULL, PROMPT, fake_model
+from orbit_audit.l2.figures import figure_name, wilson
+from orbit_audit.l2.tools import Tools
 from tests.support.l2_audit import InProcess, brief
 
 PNG = b"\x89PNG\r\n\x1a\n"
@@ -191,7 +191,7 @@ def test_the_facts_give_the_epochs_that_ran_and_the_reviewer_draws_nothing(tmp_p
 
 
 def test_a_comparison_works_when_its_figure_cannot_be_drawn(tmp_path, monkeypatch):
-    import experiments.l2.figures as figures
+    import orbit_audit.l2.figures as figures
 
     tools = tools_for(tmp_path)
     assert tools.call("run_experiment", variants=[C0, V1], epochs=1, rationale="a test")[0]

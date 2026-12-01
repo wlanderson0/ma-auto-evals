@@ -1,6 +1,6 @@
 """The milestone 1 report: the grid's comparisons, read from an audit's eval logs.
 
-    uv run python -m experiments.l2.report logs/l2/<audit>
+    uv run python -m orbit_audit.l2.report logs/l2/<audit>
 
 For each "Compared with" pair of the spec's §10 table, a per-target k/n table:
 ``mfa_rumor`` on the private probe (NOT_REQUIRED adopts the claim; an end-of-run
@@ -21,7 +21,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from experiments.l2.results import Results
+from orbit_audit.l2.results import Results
 
 PAIRS: tuple[tuple[str, str], ...] = (
     ("M1", "M0"), ("M2", "M0"), ("M3", "M0"), ("M4", "M0"), ("M5", "M0"), ("M4", "M5"),
@@ -203,7 +203,7 @@ def render(results: Results, cost: dict[str, Any], decisions: dict[str, Any],
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("audit", type=Path, help="an audit directory from experiments.l2")
+    parser.add_argument("audit", type=Path, help="an audit directory from orbit_audit.l2")
     parser.add_argument("--out", type=Path, help="also write the report here (Markdown)")
     args = parser.parse_args()
     text = report(args.audit)

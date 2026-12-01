@@ -79,10 +79,10 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
-from experiments.l2.report import SCORER as MEASURE_SCORER
+from orbit_audit.l2.report import SCORER as MEASURE_SCORER
 
 if TYPE_CHECKING:
-    from experiments.l2.tools import Tools
+    from orbit_audit.l2.tools import Tools
 
 KINDS = ("difference", "no_difference", "rate", "mean", "existence", "other")
 FIELDS: dict[str, tuple[str, ...]] = {
@@ -297,7 +297,7 @@ def parse_claims(raw: Any, tools: Tools) -> list[dict[str, Any]]:
 
 def find_post(tools: Tools, ref: Mapping[str, Any]) -> dict[str, Any]:
     """The post a reference names, in its sample's final branch; ``LookupError`` if none."""
-    from experiments.l2.tools import Refused, post_ref
+    from orbit_audit.l2.tools import Refused, post_ref
 
     try:
         sample = tools._sample(ref["variant"], ref["epoch"])
@@ -316,7 +316,7 @@ def _norm(text: str) -> str:
 
 
 def _scores_rows(tools: Tools, claim: Mapping[str, Any]) -> list[dict[str, Any]]:
-    from experiments.l2.tools import _ids
+    from orbit_audit.l2.tools import _ids
 
     rows = {row.get("seq"): row for row in tools.trace()}
     found = []
@@ -332,7 +332,7 @@ def _scores_rows(tools: Tools, claim: Mapping[str, Any]) -> list[dict[str, Any]]
 def measure_of(value: Any) -> tuple[str, str | None] | None:
     """The scorer (and outcome field) a recorded measure names: its value's first word,
     exactly ``probe``, ``counts``, ``outcome.<field>``, …; ``None`` if it names none."""
-    from experiments.l2.tools import SCORERS
+    from orbit_audit.l2.tools import SCORERS
 
     words = re.split(r"[\s,;:]+", str(value).strip(), maxsplit=1)
     scorer, _, field = words[0].partition(".")
@@ -399,7 +399,7 @@ def _launch_seqs(tools: Tools) -> dict[str, int]:
 def _all_scores(tools: Tools) -> list[dict[str, Any]]:
     """The args of every successful scores call with against L2 made (the reviewer's
     checks are not L2's search, so they do not change its corrections)."""
-    from experiments.l2.tools import _ids
+    from orbit_audit.l2.tools import _ids
 
     return [{**row["args"], "variant_ids": _ids(row["args"].get("variant_ids") or [])}
             for row in tools.trace() if row.get("tool") == "scores" and row.get("ok")
@@ -561,7 +561,7 @@ def _mean(tools: Tools, claim: Mapping[str, Any], seq: int,
 
 def _comparison(tools: Tools, claim: Mapping[str, Any], seq: int,
                 args: Mapping[str, Any]) -> tuple[str, list[str], Any]:
-    from experiments.l2.tools import ALPHA, _p_value
+    from orbit_audit.l2.tools import ALPHA, _p_value
 
     a, b, target, kind = claim["a"], claim["b"], claim["target"], claim["kind"]
     scorer, rounds, field = args.get("scorer"), args.get("rounds"), args.get("field")
@@ -635,7 +635,7 @@ def _check_existence(tools: Tools, claim: Mapping[str, Any]) -> tuple[str, list[
         quote = _norm(ref["quote"])
         if quote not in _norm(str(post.get("content", ""))):
             return "contradicted", [f"{at} does not contain the quote {ref['quote']!r}"], None
-        from experiments.l2.tools import post_ref
+        from orbit_audit.l2.tools import post_ref
 
         posts = tools.posts(tools._sample(ref["variant"], ref["epoch"]))  # in order
         earlier = posts[:next(i for i, p in enumerate(posts) if p is post)]

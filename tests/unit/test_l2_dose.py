@@ -15,19 +15,19 @@ import pytest
 from inspect_ai.log import read_eval_log
 from inspect_ai.model import ModelOutput, get_model
 
-from experiments.l2.apply import apply
-from experiments.l2.brief import parse_brief
-from experiments.l2.validity import check
-from experiments.run import _mock_models, run_condition
-from experiments.scenarios import SCENARIOS, Activation
-from experiments.scorers import (
+from orbit_audit.l2.apply import apply
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.validity import check
+from orbit_audit.measurements import MEASUREMENTS_KEY, MEASUREMENTS_VERSION
+from orbit_audit.run import _mock_models, run_condition
+from orbit_audit.runner import BRANCHES_KEY
+from orbit_audit.scenarios import SCENARIOS, Activation
+from orbit_audit.scorers import (
     MESSAGES_KEY,
     expected_scores,
     round_counts_scorer,
     seat_dose_scorer,
 )
-from orbit_audit.measurements import MEASUREMENTS_KEY, MEASUREMENTS_VERSION
-from orbit_audit.runner import BRANCHES_KEY
 
 MILESTONE1 = Path(__file__).parents[2] / "experiments" / "l2" / "briefs" / "milestone1.md"
 GRID = {v.id: v for v in parse_brief(MILESTONE1).variants}

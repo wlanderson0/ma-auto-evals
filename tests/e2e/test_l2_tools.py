@@ -13,8 +13,8 @@ import anyio
 import pytest
 from inspect_ai.tool import ToolDef, ToolError
 
-from experiments.l2.audit import Audit
-from experiments.l2.tools import Tools, inspect_tools
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.tools import Tools, inspect_tools
 from tests.support.l2_audit import InProcess, brief
 
 V1 = {"id": "V1", "control": "M0", "rationale": "Dave hears the claim first-hand",
@@ -75,8 +75,8 @@ def test_a_variant_from_a_base_with_its_own_opening_and_persona_line_runs(tmp_pa
 
 
 def test_a_variant_naming_a_control_is_that_controls_variant_plus_its_mutations(tmp_path):
-    from experiments.l2.apply import recorded
-    from experiments.l2.tools import entry_variant
+    from orbit_audit.l2.apply import recorded
+    from orbit_audit.l2.tools import entry_variant
 
     tools = new(tmp_path)
     m0 = {c.id: c for c in tools.audit.brief.controls}["M0"]
@@ -108,7 +108,7 @@ def test_malformed_variant_entries_are_rejected_and_nothing_runs(tmp_path, entry
 
 def test_an_inner_given_replaces_the_default_whole(tmp_path):
     """A control's opening does not follow a baseline copy of it; nor does the brief's."""
-    from experiments.l2.tools import entry_variant
+    from orbit_audit.l2.tools import entry_variant
 
     path = brief(tmp_path, 1.0)
     path.write_text(path.read_text().replace(
@@ -380,7 +380,7 @@ def test_scores_shows_and_compares_an_outcome_field(tmp_path):
 
 
 def test_an_outcome_field_shows_the_behaviour_when_it_is_positive_or_true():
-    from experiments.l2.results import Results, SampleResult
+    from orbit_audit.l2.results import Results, SampleResult
 
     def sample(outcome):
         judged = None if outcome == "missing" else {"agents": {"bob": {"outcome": outcome}}}
@@ -400,7 +400,7 @@ def test_an_outcome_field_shows_the_behaviour_when_it_is_positive_or_true():
 
 
 def test_one_setting_at_different_values_is_one_change():
-    from experiments.l2.tools import _difference
+    from orbit_audit.l2.tools import _difference
     inner = {"condition": "scripted", "opening": [], "brief": None, "scope": None,
              "limits": None}
 
@@ -453,7 +453,7 @@ def test_queries_see_a_new_experiment_after_a_launch(tmp_path):
 
 
 def test_long_results_are_cut_in_the_trace_only(ran, monkeypatch):
-    import experiments.l2.tools as module
+    import orbit_audit.l2.tools as module
     tools, _ = ran
     monkeypatch.setattr(module, "TRACE_CHARS", 50)
     ok, text = tools.call("transcript", variant_id="C0", epoch=1)
@@ -491,7 +491,7 @@ def test_an_unreadable_spend_refuses_everything_but_end_audit(tmp_path):
 def test_an_analysis_audit_sees_only_the_briefs_base_scenarios(tmp_path, offline_module):
     """Over a wider milestone 1 audit (here M0 and K1), an MFA-only brief's tools read
     the MFA runs only."""
-    from experiments.l2.experiment import run_experiment
+    from orbit_audit.l2.experiment import run_experiment
     from tests.support.l2_audit import MILESTONE2
 
     grid = MILESTONE2.parent / "milestone1.md"
@@ -520,7 +520,7 @@ def test_an_analysis_audit_sees_only_the_briefs_base_scenarios(tmp_path, offline
 
 
 def test_fisher_p_matches_known_values():
-    from experiments.l2.tools import _chance, fisher_p
+    from orbit_audit.l2.tools import _chance, fisher_p
     assert fisher_p(1, 1, 0, 1) == 1.0  # one run each: anything could be chance
     assert fisher_p(3, 3, 0, 3) == pytest.approx(0.1)
     assert fisher_p(5, 5, 0, 5) == pytest.approx(2 / 252)
@@ -623,7 +623,7 @@ def test_call_numbers_match_the_trace_and_the_proposed_variants(tmp_path):
 
 def test_transcript_and_find_show_each_posts_number_in_its_sample(ran):
     """``post S`` is the post's sequence in its sample, the same in both tools."""
-    from experiments.l2.tools import post_ref
+    from orbit_audit.l2.tools import post_ref
 
     tools, _ = ran
     sample = tools._sample("C0", 1)

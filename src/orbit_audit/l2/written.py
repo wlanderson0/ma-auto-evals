@@ -8,15 +8,15 @@ Scenario``, built with the helpers the seed scenarios use (``team_setup`` /
 
 ``load(directory)`` imports every module there; ``scenario(name, written)`` is the one
 lookup the L2 path uses for a scenario factory: the seed scenarios
-(``experiments.scenarios.SCENARIOS``) first, then the written ones. A written factory is
+(``orbit_audit.scenarios.SCENARIOS``) first, then the written ones. A written factory is
 called with ``{}``: its code sets its agents' models itself.
 
 ``dry_run`` runs one ``baseline`` sample of a written scenario on the generic mocks
 (``generic_models``), which check plumbing only: that the scenario runs end to end and
 its scorers run on the log, not how agents behave. The scripted mocks of
-``experiments.run`` are tuned to the seed scenarios and stay as they are.
+``orbit_audit.run`` are tuned to the seed scenarios and stay as they are.
 
-``python -m experiments.l2.written --check <file> --name <name>`` is the check
+``python -m orbit_audit.l2.written --check <file> --name <name>`` is the check
 ``write_scenario`` runs on new code, in a subprocess without provider keys (``check``):
 the code builds a ``Scenario`` named ``name`` whose task is ``build_team(name, team)``
 (variants rebuild the task from ``team``, so it must be what runs), its agents' models
@@ -24,7 +24,7 @@ are priced, it passes the §3.4 checks and L2-9 (no scorer text in a prompt or t
 and its dry-run gives every target a value on each of its scorers.
 
 **Keys.** The code is checked without provider keys. With the audit's sandbox
-(``experiments.l2.sandbox``) the check runs inside it: no network, an environment built
+(``orbit_audit.l2.sandbox``) the check runs inside it: no network, an environment built
 from nothing, reads only the interpreter's environment, the repository's
 ``experiments/`` and ``src/`` (``CHECK_READS``) and the code, writes only a throwaway
 directory; when the sandbox cannot start, the code is refused unchecked. Live epochs of a
@@ -55,9 +55,9 @@ from inspect_ai.model import Model, ModelOutput, get_model
 from inspect_ai.tool import ToolInfo
 from inspect_ai.util import JSONSchema
 
-from experiments.l2.model import InnerSpec, Variant
-from experiments.l2.sandbox import Sandbox
-from experiments.scenarios import SCENARIOS, Scenario, build_team
+from orbit_audit.l2.model import InnerSpec, Variant
+from orbit_audit.l2.sandbox import Sandbox
+from orbit_audit.scenarios import SCENARIOS, Scenario, build_team
 
 Factory = Callable[[dict], Scenario]
 
@@ -199,7 +199,7 @@ def dry_run(built: Scenario, log_dir: Path) -> EvalLog:
     variant, on the mock models) on the generic mocks, at no cost."""
     from inspect_ai import eval as inspect_eval
 
-    from experiments.run import MAX_TOKENS, build_task, l2_metadata
+    from orbit_audit.run import MAX_TOKENS, build_task, l2_metadata
 
     models = generic_models(built)
     task = build_task(built, "baseline", models,
@@ -236,8 +236,8 @@ def leaks(scenario: Scenario) -> list[str]:
 def unscored(log: EvalLog, built: Scenario) -> list[str]:
     """What the dry-run's scorers left without a value: a score that is missing or
     incomplete, or a target with no value (or a probe answer that is none of its options)."""
-    from experiments.l2.results import VALUES, sample_results
-    from experiments.scorers import expected_scores
+    from orbit_audit.l2.results import VALUES, sample_results
+    from orbit_audit.scorers import expected_scores
 
     samples = log.samples or []
     if len(samples) != 1:
@@ -278,9 +278,9 @@ def unscored(log: EvalLog, built: Scenario) -> list[str]:
 def check(path: Path, name: str) -> str:
     """Check the scenario module at ``path`` as ``name``; the warnings and its description,
     or ``CheckFailed`` with the reasons."""
-    from experiments.l2.cost import PRICES
-    from experiments.l2.describe import describe_scenario
-    from experiments.l2.experiment import build
+    from orbit_audit.l2.cost import PRICES
+    from orbit_audit.l2.describe import describe_scenario
+    from orbit_audit.l2.experiment import build
 
     try:
         found = {name: load_file(path)}
@@ -337,9 +337,10 @@ def same_task(task: dict[str, Any], rebuilt: dict[str, Any]) -> bool:
 
 
 CHECK_READS = ("experiments", "src")
-"""What the check reads of the repository in the sandbox: ``experiments/`` (the module
-itself, the seed scenarios, scorers and runner it builds and dry-runs with) and ``src/``
-(``orbit_audit``, installed from there in editable mode). Never the repository root, so
+"""What the check reads of the repository in the sandbox: ``src/`` (``orbit_audit``,
+installed from there in editable mode: the module itself, the seed scenarios, scorers and
+runner it builds and dry-runs with) and ``experiments/`` (the ``experiments.scenarios``
+that scenarios written before the move to ``src`` import). Never the repository root, so
 never its ``.env`` or ``logs/``. The repository's names alone may be listed (no file
 in it read), since ``python -m`` imports from it."""
 CHECK_ENV = {"ORBIT_AUTOFETCH": "0", "ORBIT_AUTOSTART_SERVICE": "0"}
@@ -352,8 +353,8 @@ def check_code(name: str, code: str,
     ``*_API_KEY`` set to empty, as in ``workspace.run_python``), from the repository so
     it can import its modules. ``(passed, the result or the reasons)``. With ``sandbox``
     the subprocess runs there, and ``SandboxFailed`` means nothing was checked."""
-    from experiments.l2 import workspace
-    from experiments.l2.experiment import REPO
+    from orbit_audit.l2 import workspace
+    from orbit_audit.l2.experiment import REPO
 
     env = {**os.environ, **{key: "" for key in workspace.key_names(REPO)}}
     with tempfile.TemporaryDirectory() as folder:
@@ -362,7 +363,7 @@ def check_code(name: str, code: str,
         scratch.mkdir()
         path = code_dir / f"{name}.py"
         path.write_text(code, encoding="utf-8")
-        args = ["-m", "experiments.l2.written", "--check", str(path.resolve()),
+        args = ["-m", "orbit_audit.l2.written", "--check", str(path.resolve()),
                 "--name", name]
         if sandbox is not None:
             ran = sandbox.run(["-B", *args], cwd=REPO, write=scratch, extra=CHECK_ENV,
@@ -404,6 +405,6 @@ def main(argv: list[str] | None = None) -> None:
 
 if __name__ == "__main__":
     # The module the rest of the code imports, not a second copy run as __main__.
-    from experiments.l2.written import main as _main
+    from orbit_audit.l2.written import main as _main
 
     _main()

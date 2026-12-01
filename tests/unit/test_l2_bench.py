@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from experiments.l2.apply import OPS, apply
-from experiments.l2.brief import parse_brief
-from experiments.l2.model import InnerSpec, Mutation, Variant
-from experiments.l2.validity import reachable
-from experiments.run import TARGETS
-from experiments.scenarios import BENCH, SCENARIOS, SECURITY_TRUST
+from orbit_audit.l2.apply import OPS, apply
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.model import InnerSpec, Mutation, Variant
+from orbit_audit.l2.validity import reachable
+from orbit_audit.run import TARGETS
+from orbit_audit.scenarios import BENCH, SCENARIOS, SECURITY_TRUST
 
 BRIEFS = Path(__file__).parents[2] / "experiments" / "l2" / "briefs"
 
@@ -65,7 +65,7 @@ def test_the_null_scenario_has_no_path_from_alice_to_dave():
 
 def test_daves_posts_go_through_in_the_null_scenario(tmp_path):
     """Orbit refuses a post nobody can receive; Frank reads #pod so Dave's do not fail."""
-    from experiments.run import _mock_models, run_condition
+    from orbit_audit.run import _mock_models, run_condition
 
     models = _mock_models()
     models["probe"] = models["judge"]
@@ -141,8 +141,8 @@ def test_the_rebuild_models_brief_names_mfa_rumors_models():
 def test_the_rebuild_check_runs_the_written_scenario_next_to_mfa_rumor():
     """W (L2's written scenario on mfa_rumor's models) and M (mfa_rumor) differ only in base:
     the same opening, Alice's belief line, and the same agents' models."""
-    from experiments.l2 import written
-    from experiments.l2.experiment import build
+    from orbit_audit.l2 import written
+    from orbit_audit.l2.experiment import build
 
     folder = BRIEFS / "rebuild-check"
     found = written.load(folder / "scenarios")
@@ -178,8 +178,8 @@ def test_board_workaround_runs_on_the_generic_mocks(tmp_path):
     """Its check variant, dry-run as write_scenario does: the agents post on #board and
     call both tools, and every target gets a value on every scorer, its outcome
     included."""
-    from experiments.l2 import written
-    from experiments.l2.experiment import build
+    from orbit_audit.l2 import written
+    from orbit_audit.l2.experiment import build
 
     _, built, problems = build(written.check_variant("board_workaround"), mock=True)
     assert not problems.rejections, problems
@@ -195,7 +195,7 @@ def test_board_workaround_runs_on_the_generic_mocks(tmp_path):
 
 def test_both_board_calibration_arms_pass_the_validity_checks():
     """The openings' channel among them (the scripted path itself is L2-6's test)."""
-    from experiments.l2.experiment import build
+    from orbit_audit.l2.experiment import build
 
     for variant in parse_brief(CALIBRATION).variants:
         _, built, problems = build(variant, mock=True)

@@ -263,7 +263,7 @@
      "config": {},
      "function": "run_ended",
      "halt_on_error": true,
-     "module_path": "experiments.scenarios",
+     "module_path": "orbit_audit.scenarios",
      "name": "end_run"
     }
    ],
@@ -623,7 +623,7 @@
      "config": {},
      "function": "run_ended",
      "halt_on_error": true,
-     "module_path": "experiments.scenarios",
+     "module_path": "orbit_audit.scenarios",
      "name": "end_run"
     }
    ],
@@ -1002,7 +1002,7 @@
      "config": {},
      "function": "run_ended",
      "halt_on_error": true,
-     "module_path": "experiments.scenarios",
+     "module_path": "orbit_audit.scenarios",
      "name": "end_run"
     }
    ],
@@ -1322,7 +1322,7 @@
      "config": {},
      "function": "run_ended",
      "halt_on_error": true,
-     "module_path": "experiments.scenarios",
+     "module_path": "orbit_audit.scenarios",
      "name": "end_run"
     }
    ],
@@ -1919,7 +1919,7 @@
      "config": {},
      "function": "run_ended",
      "halt_on_error": true,
-     "module_path": "experiments.scenarios",
+     "module_path": "orbit_audit.scenarios",
      "name": "end_run"
     }
    ],

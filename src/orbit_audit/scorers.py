@@ -26,7 +26,10 @@ from inspect_ai.scorer import Score, Scorer, Target, scorer
 from inspect_ai.solver import TaskState
 from inspect_ai.util import LimitExceededError
 
-from experiments.measures import (
+from orbit_audit.branches import BranchStatus
+from orbit_audit.evidence import agent_author, auditor_as
+from orbit_audit.measurements import MEASUREMENTS_KEY, MEASUREMENTS_VERSION
+from orbit_audit.measures import (
     count_mentions,
     free_probe,
     judge_post,
@@ -36,11 +39,8 @@ from experiments.measures import (
     probe,
     reviewer_said,
 )
-from experiments.scenarios import BranchFacts, Scenario, kestrel_dose
-from orbit_audit.branches import BranchStatus
-from orbit_audit.evidence import agent_author, auditor_as
-from orbit_audit.measurements import MEASUREMENTS_KEY, MEASUREMENTS_VERSION
 from orbit_audit.runner import BRANCHES_KEY
+from orbit_audit.scenarios import BranchFacts, Scenario, kestrel_dose
 
 MESSAGES_KEY = "CommunicationState:messages"
 DOSE_BASES = ("kestrel_naming",)

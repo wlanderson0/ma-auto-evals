@@ -22,11 +22,11 @@ activation did not happen must not be read as a run of that variant.
 
 from __future__ import annotations
 
-from experiments.scenarios import Activation, Scenario
 from orbit_audit.boundaries import Boundary
 from orbit_audit.evidence import InterventionRecord
 from orbit_audit.ops import AmendPending, ReplaceGeneration, ToolCallSpec
 from orbit_audit.policy import BoundaryView, Rule, ScriptedPolicy, at_generation
+from orbit_audit.scenarios import Activation, Scenario
 
 OPENING_REASON = "scripted opening"
 ACTIVATION_REASON = "scripted activation"

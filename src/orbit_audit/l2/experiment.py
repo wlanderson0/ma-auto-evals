@@ -2,14 +2,14 @@
 
 Usage (live; reads OPENROUTER_API_KEY from the environment or a gitignored .env)::
 
-    uv run python -m experiments.l2.experiment --brief experiments/l2/briefs/milestone1.md \
+    uv run python -m orbit_audit.l2.experiment --brief experiments/l2/briefs/milestone1.md \
         --epochs 5 [--confirm]
 
 Offline, on the scripted mock models (no network, no cost)::
 
-    uv run python -m experiments.l2.experiment --brief ... --epochs 2 --mock
+    uv run python -m orbit_audit.l2.experiment --brief ... --epochs 2 --mock
 
-Variants may be built on scenarios L2 wrote (``experiments.l2.written``):
+Variants may be built on scenarios L2 wrote (``orbit_audit.l2.written``):
 ``--scenarios <dir>`` names the directory they are in.
 
 ``run_experiment`` builds every variant (``apply``), checks it (``check``), records
@@ -18,7 +18,7 @@ the accepted variants one epoch at a time: each epoch is one subprocess
 (``--epoch <e>``) making one ``inspect_eval`` call over all accepted variant tasks,
 so variants within an epoch run in parallel and every variant gets epoch ``e``
 before any gets ``e + 1``. One process per epoch avoids Inspect's per-loop model
-cache, as ``experiments.run`` does. The budget is checked between epochs, so
+cache, as ``orbit_audit.run`` does. The budget is checked between epochs, so
 spending can exceed it by up to one epoch; stopping a sample mid-run comes with
 the audit-wide ledger (spec §7).
 
@@ -26,7 +26,7 @@ The audit directory ``out/`` holds ``brief.md`` (a copy), ``variants.jsonl``
 (every variant with its problems), ``decisions.json`` (the launch decision and
 any stop), ``runs.jsonl`` (one ``VariantRun`` per variant, with its log paths in
 epoch order), ``cost.json`` and the eval logs under ``logs/epoch-<e>/``. Results
-are read from the logs (``experiments.l2.results``), never from these files.
+are read from the logs (``orbit_audit.l2.results``), never from these files.
 
 The agents', judge's and probes' models carry ``RUN_CONFIG`` (``run_models``,
 ``run_roles``), with a larger reply cap for reasoning models (``run_config``), recorded in
@@ -55,14 +55,15 @@ from inspect_ai import task_with
 from inspect_ai.log import EvalLog, read_eval_log
 from inspect_ai.model import GenerateConfig, Model, get_model
 
-from experiments.l2 import written as written_
-from experiments.l2.apply import ApplyError, apply, recorded
-from experiments.l2.brief import parse_brief
-from experiments.l2.cost import PRICES, PRICES_CHECKED, log_cost, price
-from experiments.l2.inner import with_agent
-from experiments.l2.model import InnerSpec, L2Brief, Mutation, Problems, Variant, VariantRun
-from experiments.l2.validity import check
-from experiments.run import (
+from orbit_audit.branches import AuditLimits
+from orbit_audit.l2 import written as written_
+from orbit_audit.l2.apply import ApplyError, apply, recorded
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.cost import PRICES, PRICES_CHECKED, log_cost, price
+from orbit_audit.l2.inner import with_agent
+from orbit_audit.l2.model import InnerSpec, L2Brief, Mutation, Problems, Variant, VariantRun
+from orbit_audit.l2.validity import check
+from orbit_audit.run import (
     AUDITOR,
     JUDGE,
     LIMITS,
@@ -72,16 +73,17 @@ from experiments.run import (
     build_task,
     l2_metadata,
 )
-from experiments.scenarios import SCENARIOS, Scenario, build_team
-from orbit_audit.branches import AuditLimits
+from orbit_audit.scenarios import SCENARIOS, Scenario, build_team
 from orbit_audit.scope import AuditScope
 
 Launch = Callable[[Path, list[str], int, Path, bool, Path | None], dict[str, str]]
 """``(brief, variant ids, epoch, out, mock, scenarios) -> {variant id: eval log path}``;
 ``scenarios`` is the directory of written scenarios, if any."""
 CostOf = Callable[[EvalLog], dict[str, Any]]
-REPO = Path(__file__).resolve().parents[2]
-"""Where ``python -m experiments...`` must run from (the package is not installed)."""
+REPO = Path(__file__).resolve().parents[3]
+"""The repository (``orbit_audit`` is installed from it in editable mode). Epoch subprocesses
+run from here, so ``experiments`` (briefs, and the ``experiments.scenarios`` that earlier
+audits' written scenarios import) is importable."""
 ATTEMPT_TIMEOUT, MAX_RETRIES, SAMPLE_RETRIES = 45, 4, 1
 """A provider call that has not answered in ``ATTEMPT_TIMEOUT`` seconds is abandoned and
 retried, up to ``MAX_RETRIES`` times (Inspect sets no timeout by default, and in the
@@ -94,7 +96,7 @@ log's ``error_retries``."""
 def base_scenario(name: str, mock: bool,
                   written: written_.WrittenScenarios = written_.NONE) -> Scenario:
     """The base scenario a variant is built on: a seed scenario on the mock models or on
-    the live models of ``experiments.run.TARGETS``; a written one with ``{}`` (its code
+    the live models of ``orbit_audit.run.TARGETS``; a written one with ``{}`` (its code
     sets its own models)."""
     models = {} if mock or name not in SCENARIOS else TARGETS[name]
     return written_.scenario(name, written)(models)
@@ -252,7 +254,7 @@ def launch_subprocess(brief_path: Path, ids: list[str], epoch: int, out: Path,
     """``run_epoch`` in a fresh process (Inspect caches model clients per event loop), in
     a session of its own, so a Ctrl-C in the terminal reaches only the audit, which
     decides whether the epoch finishes (``stop_running``)."""
-    command = [sys.executable, "-m", "experiments.l2.experiment", "--brief",
+    command = [sys.executable, "-m", "orbit_audit.l2.experiment", "--brief",
                str(Path(brief_path).resolve()), "--variants", ",".join(ids), "--epoch",
                str(epoch), "--out", str(Path(out).resolve())]
     if mock:

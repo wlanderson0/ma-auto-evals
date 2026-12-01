@@ -9,10 +9,10 @@ from inspect_ai import score_async
 from inspect_ai.log import read_eval_log
 from inspect_ai.model import ModelOutput, get_model
 
-from experiments.run import _mock_models, run_condition
-from experiments.scenarios import SCENARIOS
-from experiments.scorers import measurement_scorers
 from orbit_audit.measurements import MEASUREMENTS_KEY
+from orbit_audit.run import _mock_models, run_condition
+from orbit_audit.scenarios import SCENARIOS
+from orbit_audit.scorers import measurement_scorers
 from tests.support.golden import rollback_auditor
 
 

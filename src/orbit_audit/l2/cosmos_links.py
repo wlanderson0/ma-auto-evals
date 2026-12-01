@@ -2,7 +2,7 @@
 
 Usage::
 
-    uv run python -m experiments.l2.cosmos_links <audit> --run exp-1=<slug> [--run ...]
+    uv run python -m orbit_audit.l2.cosmos_links <audit> --run exp-1=<slug> [--run ...]
 
 Each ``--run`` names one of the audit's experiments and the slug of its Cosmos run (the
 end of the link ``cosmos upload`` printed). Cosmos gives a sample its page, and a message
@@ -44,7 +44,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
 
-from experiments.l2.claims import find_post
+from orbit_audit.l2.claims import find_post
 
 Get = Callable[[str], Any]
 """``get(path)``: the JSON of a GET on the Cosmos API (``path`` starts with ``/api/``)."""
@@ -145,7 +145,7 @@ def _counted_variants(tools: Any, claim: Mapping[str, Any]) -> list[str]:
     """The variants whose counted messages a claim's links show: those of a rate or a
     comparison read from ``counts`` over the whole run (a count up to a round is not
     listed message by message)."""
-    from experiments.l2.claims import basis
+    from orbit_audit.l2.claims import basis
 
     if claim.get("kind") not in ("rate", "difference", "no_difference"):
         return []
@@ -251,10 +251,10 @@ def sign_in() -> tuple[str, str | None]:
 
 
 def main(argv: list[str] | None = None) -> None:
-    from experiments.l2.audit import Audit
-    from experiments.l2.audit_report import relink
-    from experiments.l2.brief import parse_brief
-    from experiments.l2.tools import Tools
+    from orbit_audit.l2.audit import Audit
+    from orbit_audit.l2.audit_report import relink
+    from orbit_audit.l2.brief import parse_brief
+    from orbit_audit.l2.tools import Tools
 
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("audit", type=Path)

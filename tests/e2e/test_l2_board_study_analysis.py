@@ -14,7 +14,7 @@ from experiments.l2.analysis.board_study import (
     report,
     smallest_detectable,
 )
-from experiments.l2.experiment import run_experiment
+from orbit_audit.l2.experiment import run_experiment
 from tests.support.l2_audit import InProcess
 
 BRIEFS = Path(__file__).resolve().parents[2] / "experiments" / "l2" / "briefs"

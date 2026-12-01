@@ -1,4 +1,4 @@
-"""L2's sandbox, for real (``experiments.l2.sandbox``; spec ``docs/level2-interface.md``
+"""L2's sandbox, for real (``orbit_audit.l2.sandbox``; spec ``docs/level2-interface.md``
 §6, §12, contract test L2-27; Cosmos spec 20, R18): the check's properties,
 ``run_python`` and the scenario check inside it, and the tool refused, never run outside,
 when it cannot start.
@@ -22,15 +22,15 @@ from pathlib import Path
 
 import pytest
 
-import experiments.l2.workspace as workspace
-from experiments.l2 import sandbox as sandbox_
-from experiments.l2 import steer
-from experiments.l2 import written as written_
-from experiments.l2.audit import Audit
-from experiments.l2.experiment import REPO
-from experiments.l2.sandbox import BOOTSTRAP, PROPERTIES, Check, Sandbox, SandboxFailed
-from experiments.l2.tools import Tools
-from experiments.scenarios import SCENARIOS
+import orbit_audit.l2.workspace as workspace
+from orbit_audit.l2 import sandbox as sandbox_
+from orbit_audit.l2 import steer
+from orbit_audit.l2 import written as written_
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.experiment import REPO
+from orbit_audit.l2.sandbox import BOOTSTRAP, PROPERTIES, Check, Sandbox, SandboxFailed
+from orbit_audit.l2.tools import Tools
+from orbit_audit.scenarios import SCENARIOS
 from tests.e2e.test_l2_write_scenario import REFUSED
 from tests.support.l2_audit import InProcess, brief, fixed
 from tests.support.written import RUMOUR
@@ -124,7 +124,7 @@ def test_the_check_names_a_sandbox_that_cannot_start(tmp_path):
 
 
 def check_command(*args, env=None):
-    return subprocess.run([sys.executable, "-m", "experiments.l2.sandbox", *args], cwd=REPO,
+    return subprocess.run([sys.executable, "-m", "orbit_audit.l2.sandbox", *args], cwd=REPO,
                           capture_output=True, text=True, timeout=120, env=env)
 
 
@@ -385,9 +385,9 @@ print(sorted(os.listdir("figures")))
 HIDE = """
 import json, os, sys
 from pathlib import Path
-from experiments.l2 import study, workspace
-from experiments.l2.sandbox import detect
-from experiments.l2.tools import embedded
+from orbit_audit.l2 import study, workspace
+from orbit_audit.l2.sandbox import detect
+from orbit_audit.l2.tools import embedded
 audit = Path(sys.argv[1])
 (audit / "l2").mkdir()
 (audit / "l2" / "inbox.jsonl").write_text("not for the export")
@@ -442,7 +442,7 @@ def test_a_link_hidden_in_an_unlistable_directory_is_removed_and_never_carried(b
 def test_the_tool_description_says_what_the_sandbox_allows(box, tmp_path):
     from inspect_ai.tool import ToolDef
 
-    from experiments.l2.tools import inspect_tools
+    from orbit_audit.l2.tools import inspect_tools
 
     def description(tools):
         [run] = [ToolDef(t) for t in inspect_tools(tools) if ToolDef(t).name == "run_python"]
@@ -493,7 +493,7 @@ def test_an_interpreter_reached_through_a_link_starts_in_the_sandbox(box, tmp_pa
     python = tmp_path / "base" / "bin" / f"python{sys.version_info[0]}"
     subprocess.run([python, "-m", "venv", "--without-pip", tmp_path / "venv"], check=True)
     (tmp_path / "w").mkdir()
-    code = ("import sys\nfrom pathlib import Path\nfrom experiments.l2 import sandbox\n"
+    code = ("import sys\nfrom pathlib import Path\nfrom orbit_audit.l2 import sandbox\n"
             "ran = sandbox.detect().run(['-I', '-c', 'import sys, json; "
             "print(sys.prefix != sys.base_prefix)'], cwd=Path(sys.argv[1]), reads=[], "
             "write=Path(sys.argv[1]), timeout=60)\nprint(ran.returncode, ran.stdout.strip())\n")
@@ -549,7 +549,7 @@ def test_an_audit_that_imports_written_scenarios_reports_no_sandbox(tmp_path):
 @pytest.mark.parametrize("how", ["flag", "environment"])
 def test_an_audit_with_a_sandbox_that_fails_its_check_does_not_start(tmp_path, monkeypatch,
                                                                      capsys, how):
-    from experiments.l2 import audit as audit_
+    from orbit_audit.l2 import audit as audit_
 
     failing = Check("bwrap", {"starts": (False, "bwrap: setting up uid map: denied")})
     monkeypatch.setattr(sandbox_, "check", lambda: failing)
@@ -571,8 +571,8 @@ def test_an_audit_with_a_sandbox_that_fails_its_check_does_not_start(tmp_path, m
 
 
 def test_an_audit_with_a_sandbox_that_holds_runs_its_tools_in_it(tmp_path, monkeypatch):
-    from experiments.l2 import agent
-    from experiments.l2 import audit as audit_
+    from orbit_audit.l2 import agent
+    from orbit_audit.l2 import audit as audit_
 
     box = Sandbox("bwrap", "/usr/bin/bwrap")
     monkeypatch.setattr(sandbox_, "check",

@@ -1,6 +1,6 @@
 """A fake L2: a mock model that issues fixed tool calls (plan step 4).
 
-It drives the real agent (``experiments.l2.agent``), tools, ledger and record end to
+It drives the real agent (``orbit_audit.l2.agent``), tools, ledger and record end to
 end with no LLM cost. Each turn it makes the next call of its script, whatever the
 results say; once the script is spent it asks for a review and ends the audit, and keeps
 doing so. Asked to review (its tools include ``submit_review``), it plays the reviewer

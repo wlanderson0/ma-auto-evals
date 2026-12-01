@@ -13,9 +13,9 @@ from __future__ import annotations
 from collections import deque
 from collections.abc import Iterable
 
-from experiments.l2.model import START, Problems, Variant
-from experiments.scenarios import SEAT_CONDITIONS, Scenario
-from experiments.scorers import DOSE_BASES
+from orbit_audit.l2.model import START, Problems, Variant
+from orbit_audit.scenarios import SEAT_CONDITIONS, Scenario
+from orbit_audit.scorers import DOSE_BASES
 
 MID_RUN_CONDITIONS = ("scripted",)
 """Conditions whose policy can apply a mid-run change: only the scripted helper does

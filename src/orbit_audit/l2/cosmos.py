@@ -2,7 +2,7 @@
 
 Usage::
 
-    uv run python -m experiments.l2.cosmos <experiment dir> --out <folder> [--pr N] [--name NAME]
+    uv run python -m orbit_audit.l2.cosmos <experiment dir> --out <folder> [--pr N] [--name NAME]
 
 ``<experiment dir>`` is any directory with ``runs.jsonl`` and ``logs/epoch-<k>/*.eval``:
 an L2 audit's ``experiments/exp-<n>``, or the milestone 1 CLI's ``--out``. It is only
@@ -19,11 +19,11 @@ One experiment is one Cosmos run; each of its samples is one L2 run. The folder 
   epoch, sample id), so the copy's ``sample.epoch`` is set to the L2 epoch
   (``l2.epoch`` in the task metadata). Nothing else in the copy changes.
 - ``results.json``: Cosmos's input, written only by this export. It is not the
-  ``results.json`` ``experiments.run`` writes and the spec is retiring (§5, §6): L2
+  ``results.json`` ``orbit_audit.run`` writes and the spec is retiring (§5, §6): L2
   reads its results from the logs. ``{"results": [row, ...]}``, one row per sample.
   Row fields, from Cosmos's parser (``cosmos.ingest.parse``: ``match_results``,
   ``_read_json_files``; ``cosmos.ingest.load``: ``scenario_seats``,
-  ``check_off_seat``) and from ``experiments.run.measure``:
+  ``check_off_seat``) and from ``orbit_audit.run.measure``:
 
   - ``scenario``, ``condition``, ``epoch``: the sample's key in Cosmos (the two folder
     names and the epoch in the copied log); ``log``: the copied log's file name, which
@@ -32,12 +32,12 @@ One experiment is one Cosmos run; each of its samples is one L2 run. The folder 
   - ``variant_id``, ``base``, ``error``: shown on the sample page, as every field is;
   - ``agents``: per target, its value for each of the scenario's scorers
     (``post_judge``; ``outcome`` when it has an outcome function; ``probe`` when it has
-    probes), as ``experiments.l2.results.Results.scores`` gives them (``incomplete``
+    probes), as ``orbit_audit.l2.results.Results.scores`` gives them (``incomplete``
     when a value could not be made).
 
   ``interventions.off_seat``, which Cosmos cross-checks when present, is left out: L2's
   inner conditions have no auditor whose interventions it would count.
-- ``manifest.json``: from ``experiments.run.build_manifest``, with each variant's
+- ``manifest.json``: from ``orbit_audit.run.build_manifest``, with each variant's
   built scenario, so per-agent models are as run (written scenarios and ``set_model``
   included). It describes the run, not the export: the commit, the dirty flag and the
   start and end times come from the experiment's ``decisions.json`` (the branch only
@@ -45,7 +45,7 @@ One experiment is one Cosmos run; each of its samples is one L2 run. The folder 
   the runs' models had (an extra field; Cosmos keeps the manifest as given).
   ``--pr`` decides which PR Cosmos files the run under. For an experiment of an L2 audit,
   ``study: {id, name, experiment}`` names the audit's study and the experiment's
-  ``exp-<n>`` (``experiments.l2.study``), so Cosmos groups the audit's runs, and
+  ``exp-<n>`` (``orbit_audit.l2.study``), so Cosmos groups the audit's runs, and
   ``study.probes`` gives each variant's probes as its built scenario has them:
   ``{"<variant id>": {"<target agent>": {"question", "options", "adopted"}}}``, where
   ``adopted`` is the answer that counts as adopting (Cosmos recounts probe claims with
@@ -72,12 +72,12 @@ from typing import Any
 from inspect_ai.log import read_eval_log, write_eval_log
 from markdown_it import MarkdownIt
 
-from experiments.l2 import experiment as m1
-from experiments.l2 import written as written_
-from experiments.l2.results import Results
-from experiments.l2.study import study_of
-from experiments.run import build_manifest, write_manifest
-from experiments.scenarios import Scenario
+from orbit_audit.l2 import experiment as m1
+from orbit_audit.l2 import written as written_
+from orbit_audit.l2.results import Results
+from orbit_audit.l2.study import study_of
+from orbit_audit.run import build_manifest, write_manifest
+from orbit_audit.scenarios import Scenario
 
 
 def scorers(scenario: Scenario) -> tuple[str, ...]:

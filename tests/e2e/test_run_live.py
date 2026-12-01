@@ -1,4 +1,4 @@
-"""``COSMOS_STREAM=1``: ``experiments.run`` opens one cosmos live run for all its processes.
+"""``COSMOS_STREAM=1``: ``orbit_audit.run`` opens one cosmos live run for all its processes.
 
 The ``cosmos`` CLI is a stand-in script on ``PATH`` that records how it was called;
 nothing here imports cosmos or touches the network.
@@ -12,8 +12,8 @@ import sys
 
 import pytest
 
-import experiments.run as run
-from experiments.run import LIVE_VARIABLES, main
+import orbit_audit.run as run
+from orbit_audit.run import LIVE_VARIABLES, main
 
 SLUG = "r3a9k2xq"
 KEY = "cosk_Zx81QpLm_0123456789abcdefghijABCDEFGHIJ-_"

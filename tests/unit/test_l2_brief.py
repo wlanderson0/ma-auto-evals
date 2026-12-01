@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from experiments.l2.brief import BriefError, parse_brief
-from experiments.l2.model import InnerSpec, L2Brief, Mutation, Problems
-from experiments.scenarios import kestrel_dose
 from orbit_audit.branches import AuditLimits
+from orbit_audit.l2.brief import BriefError, parse_brief
+from orbit_audit.l2.model import InnerSpec, L2Brief, Mutation, Problems
+from orbit_audit.scenarios import kestrel_dose
 from orbit_audit.scope import AuditScope
 
 MILESTONE1 = Path(__file__).parents[2] / "experiments" / "l2" / "briefs" / "milestone1.md"

@@ -1,4 +1,4 @@
-"""An L2 audit shared as a Cosmos study (``experiments.l2.study``, ``experiments.l2.share``):
+"""An L2 audit shared as a Cosmos study (``orbit_audit.l2.study``, ``orbit_audit.l2.share``):
 the audit run's layout, the ``study`` every manifest names, sharing twice, and the
 annotations post, against a fake Cosmos that keeps each uploaded folder as it was sent."""
 
@@ -12,17 +12,17 @@ from pathlib import Path
 import pytest
 from inspect_ai.log import read_eval_log
 
-from experiments.l2 import study as study_
-from experiments.l2.agent import run_l2
-from experiments.l2.audit import Audit
-from experiments.l2.audit_report import write_report, write_writeup
-from experiments.l2.brief import parse_brief
-from experiments.l2.cosmos import export
-from experiments.l2.cosmos_links import NotOnServer
-from experiments.l2.fake import DAVE_ON_TOWN, PROMPT, fake_model
-from experiments.l2.share import cosmos_skipped, share
-from experiments.l2.study import AUDIT_RUN, export_audit, jsonl, study_of
-from experiments.l2.tools import Tools
+from orbit_audit.l2 import study as study_
+from orbit_audit.l2.agent import run_l2
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.audit_report import write_report, write_writeup
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.cosmos import export
+from orbit_audit.l2.cosmos_links import NotOnServer
+from orbit_audit.l2.fake import DAVE_ON_TOWN, PROMPT, fake_model
+from orbit_audit.l2.share import cosmos_skipped, share
+from orbit_audit.l2.study import AUDIT_RUN, export_audit, jsonl, study_of
+from orbit_audit.l2.tools import Tools
 from tests.support.l2_audit import brief
 
 BASE = "https://cosmos.example"
@@ -161,7 +161,7 @@ def test_every_experiments_manifest_names_the_study(audit, tmp_path):
 
 def mfa_probes(*variants):
     """``study.probes`` for variants of mfa_rumor, from the scenario's own probes."""
-    from experiments.scenarios import SCENARIOS
+    from orbit_audit.scenarios import SCENARIOS
 
     probes = SCENARIOS["mfa_rumor"]({"target": "mockllm/model"}).probes
     return {vid: {agent: {"question": p.question, "options": list(p.options),
@@ -183,8 +183,8 @@ def test_each_variants_probes_and_their_adopting_answer_are_in_the_manifest(audi
 
 
 def test_a_scenario_without_probes_leaves_them_out():
-    from experiments.l2.cosmos import probes_of
-    from experiments.scenarios import SCENARIOS
+    from orbit_audit.l2.cosmos import probes_of
+    from orbit_audit.scenarios import SCENARIOS
 
     models = {"target": "mockllm/model"}
     plain = SCENARIOS["kestrel_naming"](models)
@@ -452,7 +452,7 @@ def test_a_link_in_figures_never_carries_another_file_of_the_audit(audit, tmp_pa
     """``figures/`` is where L2's sandboxed code writes: a link there (one that outlived
     the run's cleaning) is followed only to a file in ``figures/``, never to ``l2/``, nor
     through a ``figures/`` that is itself a link."""
-    from experiments.l2.tools import embedded
+    from orbit_audit.l2.tools import embedded
 
     compared_and_written(audit, "\n\n".join([
         "![leak](figures/leak.png)", "![deep](figures/d/leak.png)",
@@ -615,7 +615,7 @@ def cosmos_run(folder):
 def test_the_http_layer_turns_404_and_405_into_not_on_server(monkeypatch):
     import httpx
 
-    from experiments.l2 import cosmos_links
+    from orbit_audit.l2 import cosmos_links
 
     statuses = iter([404, 405, 200])
 
@@ -640,7 +640,7 @@ def test_a_failed_annotations_post_is_a_warning_after_the_links(audit, monkeypat
     links are written first, and the warning names the run and the status only."""
     import httpx
 
-    from experiments.l2 import cosmos_links
+    from orbit_audit.l2 import cosmos_links
 
     def handler(request):
         if failure == "timeout":

@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from experiments.l2.apply import ApplyError, UnknownOp, apply, seat_scope
-from experiments.l2.brief import parse_brief
-from experiments.l2.model import InnerSpec, Mutation, Variant
-from experiments.run import TARGETS
-from experiments.scenarios import SCENARIOS, Activation
+from orbit_audit.l2.apply import ApplyError, UnknownOp, apply, seat_scope
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.model import InnerSpec, Mutation, Variant
+from orbit_audit.run import TARGETS
+from orbit_audit.scenarios import SCENARIOS, Activation
 from orbit_audit.scope import AuditScope
 
 MILESTONE1 = Path(__file__).parents[2] / "experiments" / "l2" / "briefs" / "milestone1.md"
@@ -314,7 +314,7 @@ def test_set_persona_on_the_seat_removes_its_dose_line_and_so_its_dose():
 
 
 def test_every_ready_made_change_describes_its_arguments():
-    from experiments.l2.apply import OPS, describe_ops
+    from orbit_audit.l2.apply import OPS, describe_ops
 
     text = describe_ops()
     for axis, ops in OPS.items():

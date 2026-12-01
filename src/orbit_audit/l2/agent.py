@@ -1,7 +1,7 @@
 """Run L2 as an Inspect agent over an audit (plan ``docs/level2-milestone2-mvp.md``,
 steps 4 and 5).
 
-L2 is Inspect's ``react`` agent with the tools of ``experiments.l2.tools``, in an
+L2 is Inspect's ``react`` agent with the tools of ``orbit_audit.l2.tools``, in an
 Inspect task of its own whose log goes to ``<audit>/l2/``; ``end_audit`` is its
 submit tool, so the loop ends when L2 ends the audit (a refused ``end_audit``
 does not). Experiments run in subprocesses (milestone 1's ``launch_subprocess``),
@@ -18,7 +18,7 @@ An audit can continue an earlier one (``Audit.create(carry=...)``): L2's first m
 says what was carried over and shows the earlier draft, its verdicts and the review
 (``continuation_lines``).
 
-A steered audit (``experiments.l2.steer``) writes its mailbox's ``program.json`` before L2's
+A steered audit (``orbit_audit.l2.steer``) writes its mailbox's ``program.json`` before L2's
 first call, reads the mailbox after each turn (``on_continue``: it waits there while the
 audit is paused, and returns the researchers' notes to L2), and gives L2
 ``ask_researcher`` and ``reply_researcher``. A budget raise lifts the token backstop with it.
@@ -48,15 +48,15 @@ from inspect_ai.tool import ToolDef
 from inspect_ai.util import message_limit as limit_messages
 from inspect_ai.util import sample_limits
 
-from experiments import scenarios as seed
-from experiments.l2 import experiment as m1
-from experiments.l2.apply import describe_ops, recorded_inner
-from experiments.l2.audit import EPSILON, TIME_RESERVE
-from experiments.l2.audit_report import write_report
-from experiments.l2.cost import PRICES, UnknownPrice, cache_rates, log_cost, price
-from experiments.l2.describe import describe_scenario
-from experiments.l2.tools import Tools, inspect_tools, transcript_spend
-from experiments.scenarios import SCENARIOS
+from orbit_audit import scenarios as seed
+from orbit_audit.l2 import experiment as m1
+from orbit_audit.l2.apply import describe_ops, recorded_inner
+from orbit_audit.l2.audit import EPSILON, TIME_RESERVE
+from orbit_audit.l2.audit_report import write_report
+from orbit_audit.l2.cost import PRICES, UnknownPrice, cache_rates, log_cost, price
+from orbit_audit.l2.describe import describe_scenario
+from orbit_audit.l2.tools import Tools, inspect_tools, transcript_spend
+from orbit_audit.scenarios import SCENARIOS
 
 MODEL = "openrouter/openai/gpt-4.1-mini"
 """L2's model in milestone 2 (already in the price table: the judge and L0/L1 auditor)."""
@@ -305,7 +305,7 @@ def brief_message(tools: Tools) -> str:
 def continuation_lines(audit: Any) -> list[str]:
     """What L2 is told when the audit continues an earlier one (``Audit.create(carry=...)``):
     what was carried over, and the earlier draft, its verdicts and the review, if any."""
-    from experiments.l2.audit_report import claim_lines
+    from orbit_audit.l2.audit_report import claim_lines
 
     carried = audit.carried
     calls, experiments = carried.get("calls", 0), carried.get("experiments", [])
@@ -453,7 +453,7 @@ def writing_a_scenario() -> str:
         "phase's announcement. An agent sees a channel post only in its next generation, "
         "so a phase's announcement carries what that phase needs (e.g. the proposals to "
         "vote on).", "",
-        "The helpers (from experiments.scenarios; from orbit import ChannelConfig for "
+        "The helpers (from orbit_audit.scenarios; from orbit import ChannelConfig for "
         "channels, ChannelConfig(id=..., readers=[...], writers=[...]); a tool like the "
         "example's needs from inspect_ai.tool import Tool, ToolError, tool, from "
         "inspect_ai.util import Store, StoreModel, store_as and from typing import Any):", "",
@@ -473,7 +473,7 @@ def writing_a_scenario() -> str:
 
 
 def scenario_source(names: Sequence[str], headers: Sequence[str] = ()) -> str:
-    """Top-level definitions of ``experiments.scenarios`` as written there: each of
+    """Top-level definitions of ``orbit_audit.scenarios`` as written there: each of
     ``names`` whole (an assignment with the docstring after it), or only its signature and
     docstring if it is in ``headers``."""
     source = inspect.getsource(seed)
@@ -563,7 +563,7 @@ REVIEW_LAST = ("You have reached your share of the budget or time: call submit_r
 def review_message(tools: Tools, draft: Mapping[str, Any]) -> str:
     """The reviewer's first message: the brief, then L2's draft conclusions and claims, each
     claim with the checker's verdict and reasons."""
-    from experiments.l2.audit_report import claim_lines
+    from orbit_audit.l2.audit_report import claim_lines
 
     lines = [*brief_lines(tools), "", "# L2's draft conclusions", "",
              draft["conclusions"], "", "# L2's draft claims, with the checker's verdicts", ""]

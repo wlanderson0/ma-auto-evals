@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-import experiments.l2.workspace as workspace
-from experiments.l2.audit import Audit
-from experiments.l2.tools import TRACE_CHARS, Tools
+import orbit_audit.l2.workspace as workspace
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.tools import TRACE_CHARS, Tools
 from tests.support.l2_audit import InProcess, brief
 
 C0 = {"id": "C0", "control": "M0", "rationale": "the control"}
@@ -161,7 +161,7 @@ def test_key_names_cover_the_environment_and_dotenv_files_above(tmp_path, monkey
 def test_the_tool_description_states_the_limits():
     from inspect_ai.tool import ToolDef
 
-    from experiments.l2.tools import inspect_tools
+    from orbit_audit.l2.tools import inspect_tools
 
     class Stub:  # inspect_tools only wraps; nothing is called here
         audit = None

@@ -26,8 +26,8 @@ from typing import Any
 
 from inspect_ai.log import read_eval_log
 
-from experiments.l2 import written as written_
-from experiments.scenarios import Scenario
+from orbit_audit.l2 import written as written_
+from orbit_audit.scenarios import Scenario
 
 INCOMPLETE = "incomplete"
 
@@ -120,7 +120,7 @@ class Results:
     problems: list[str] = field(default_factory=list)
     """What is wrong with the logs themselves (missing, not one sample, repeated epochs)."""
     written: written_.WrittenScenarios = field(default_factory=lambda: written_.NONE)
-    """The written scenarios the variants may be built on (``experiments.l2.written``). A
+    """The written scenarios the variants may be built on (``orbit_audit.l2.written``). A
     factory, since Python 3.11 refuses a mapping as a dataclass default."""
 
     @classmethod

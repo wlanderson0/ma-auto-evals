@@ -43,8 +43,8 @@ from pathlib import Path
 
 from dotenv import dotenv_values
 
-from experiments.l2.figures import FIGURES
-from experiments.l2.sandbox import Sandbox
+from orbit_audit.l2.figures import FIGURES
+from orbit_audit.l2.sandbox import Sandbox
 
 TIME_LIMIT = 60
 """Seconds a run may take before it is stopped."""

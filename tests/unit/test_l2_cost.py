@@ -8,9 +8,9 @@ import pytest
 from inspect_ai.log import read_eval_log
 from inspect_ai.model import ModelOutput, ModelUsage, get_model
 
-from experiments.l2.apply import apply
-from experiments.l2.brief import parse_brief
-from experiments.l2.cost import (
+from orbit_audit.l2.apply import apply
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.cost import (
     PRICES,
     UnknownPrice,
     events_cost,
@@ -19,8 +19,8 @@ from experiments.l2.cost import (
     sample_cost,
     usage_cost,
 )
-from experiments.run import AUDITOR, JUDGE, TARGETS, _mock_models, run_condition
-from experiments.scenarios import SCENARIOS
+from orbit_audit.run import AUDITOR, JUDGE, TARGETS, _mock_models, run_condition
+from orbit_audit.scenarios import SCENARIOS
 
 MILESTONE1 = Path(__file__).parents[2] / "experiments" / "l2" / "briefs" / "milestone1.md"
 GRID = {v.id: v for v in parse_brief(MILESTONE1).variants}
@@ -142,7 +142,7 @@ def test_events_cost_prices_a_running_samples_events_like_its_log(stored_log):
     ("openrouter/z-ai/glm-5.3", 0.20, 1.00),
     ("openrouter/meta-llama/llama-3.3-70b-instruct", 1.0, 1.0)])  # no rates: full price
 def test_cached_input_is_charged_at_the_provider_s_cache_rates(model, read, write):
-    from experiments.l2.cost import cache_rates
+    from orbit_audit.l2.cost import cache_rates
 
     assert cache_rates(model) == (read, write)
     usage = ModelUsage(input_tokens=100, output_tokens=10, input_tokens_cache_read=900,

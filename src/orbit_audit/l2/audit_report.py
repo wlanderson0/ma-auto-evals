@@ -23,9 +23,9 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from experiments.l2 import claims as claims_
-from experiments.l2.report import SCORER
-from experiments.l2.tools import Tools, _ids, _jsonl, post_ref
+from orbit_audit.l2 import claims as claims_
+from orbit_audit.l2.report import SCORER
+from orbit_audit.l2.tools import Tools, _ids, _jsonl, post_ref
 
 RECORD = {
     "brief.md": "the brief as given",
@@ -39,7 +39,7 @@ RECORD = {
     "writeup.json": "the write-up's facts, whether it is final, and the line L2's text starts",
     "figures/": "the write-up's figures: one per comparison L2 made (each with a .json of "
                 "the numbers it was drawn from), and L2's own",
-    "cosmos.json": "Cosmos links to the claims' runs and messages (experiments.l2.cosmos_links)",
+    "cosmos.json": "Cosmos links to the claims' runs and messages (orbit_audit.l2.cosmos_links)",
     "ledger.json": "spend by kind, reserve, remaining",
     "steer.jsonl": "every request read from the steering mailbox, applied or refused",
     "report.json": "the report's counts: steered, the requests applied other than stop",
@@ -586,7 +586,7 @@ def _quoted(text: Any) -> list[str]:
 
 
 def _cosmos(tools: Tools) -> dict[str, Any]:
-    """The Cosmos links ``experiments.l2.cosmos_links`` saved for this audit, if any."""
+    """The Cosmos links ``orbit_audit.l2.cosmos_links`` saved for this audit, if any."""
     try:
         links = json.loads((tools.audit.out / "cosmos.json").read_text())
     except (OSError, ValueError):
@@ -720,8 +720,8 @@ def _counted(tools: Tools, target: str, vid: str, used: dict[str, Any],
     scenario's name in its own words (copies of others' posts do not count), linked to
     the message on Cosmos. A run is listed only when its recorded count shows the
     behaviour and the posts found add up to that count; otherwise it says so."""
-    from experiments.l2.results import own_uses
-    from experiments.measures import own_mentions_by_post
+    from orbit_audit.l2.results import own_uses
+    from orbit_audit.measures import own_mentions_by_post
 
     if used["rounds"] is not None:
         return [f"(the messages are not listed for a count up to round {used['rounds']}; "
@@ -777,7 +777,7 @@ def _where(tools: Tools) -> list[str]:
         return []
     out = ["### Where the cited evidence is", "",
            "Paths are from the audit directory. Open a log with `inspect view` or on Cosmos, "
-           "where each experiment is one run (`python -m experiments.l2.cosmos`) and each "
+           "where each experiment is one run (`python -m orbit_audit.l2.cosmos`) and each "
            "sample is filed under its variant's built name, condition and epoch. Cosmos "
            "numbers messages itself, so find a post there by its text (or its message id "
            "in the log), not by its post number here.", ""]
@@ -953,8 +953,8 @@ NEXT = "## Conclusions"
 def relink(out: Path) -> Path:
     """Write the claims section of an ended audit's ``report.md`` again, e.g. once its
     Cosmos links are resolved; the rest of the report is kept as it is, byte for byte."""
-    from experiments.l2.audit import Audit
-    from experiments.l2.brief import parse_brief
+    from orbit_audit.l2.audit import Audit
+    from orbit_audit.l2.brief import parse_brief
 
     out = Path(out)
     report = out / "report.md"

@@ -1,4 +1,4 @@
-"""Steering a running audit through its mailbox (Cosmos spec 22 §6; ``experiments.l2.steer``;
+"""Steering a running audit through its mailbox (Cosmos spec 22 §6; ``orbit_audit.l2.steer``;
 contract test L2-26 of ``docs/level2-interface.md``).
 
 Scripted audits (the fake L2, mock experiments), steered with the local command
@@ -24,14 +24,14 @@ import pytest
 from inspect_ai.log import read_eval_log
 from inspect_ai.tool import ToolDef
 
-from experiments.l2 import sandbox as sandbox_
-from experiments.l2 import steer
-from experiments.l2.agent import run_l2
-from experiments.l2.audit import Audit, main
-from experiments.l2.audit_report import write_report
-from experiments.l2.experiment import REPO
-from experiments.l2.fake import PROMPT, fake_model
-from experiments.l2.tools import Tools, inspect_tools
+from orbit_audit.l2 import sandbox as sandbox_
+from orbit_audit.l2 import steer
+from orbit_audit.l2.agent import run_l2
+from orbit_audit.l2.audit import Audit, main
+from orbit_audit.l2.audit_report import write_report
+from orbit_audit.l2.experiment import REPO
+from orbit_audit.l2.fake import PROMPT, fake_model
+from orbit_audit.l2.tools import Tools, inspect_tools
 from tests.support.l2_audit import InProcess, brief, variant
 
 FREE = {"mockllm/l2": (0.0, 0.0)}
@@ -882,7 +882,7 @@ def holds(monkeypatch):
 
 def test_with_cosmos_require_sandbox_the_audit_starts_only_if_it_will_report_one(
         tmp_path, monkeypatch):
-    import experiments.l2.agent as agent
+    import orbit_audit.l2.agent as agent
 
     monkeypatch.setenv("COSMOS_REQUIRE_SANDBOX", "1")
     monkeypatch.delenv("L2_SANDBOX", raising=False)
@@ -972,7 +972,7 @@ def test_a_mailbox_that_fails_its_checks_stops_the_audit_from_starting(
 
 
 def test_the_audit_command_steers_when_asked(tmp_path, monkeypatch):
-    import experiments.l2.agent as agent
+    import orbit_audit.l2.agent as agent
 
     seen = []
 
@@ -999,7 +999,7 @@ def test_a_steered_audit_whose_l2_is_a_model_does_not_start_without_a_sandbox(
     """Without a sandbox the code L2 writes could write the mailbox as this user: raise
     its own budget, answer its own questions. Steering turns the sandbox on, and the audit
     starts only if every place L2's code runs is in it. Refused before anything is made."""
-    import experiments.l2.agent as agent
+    import orbit_audit.l2.agent as agent
 
     ran = []
     monkeypatch.setattr(agent, "run_l2", lambda tools, *args, **kwargs: ran.append(tools))
@@ -1035,7 +1035,7 @@ def test_a_steered_audit_whose_l2_is_a_model_does_not_start_without_a_sandbox(
 def test_a_scripted_l2_can_be_steered_without_a_sandbox(tmp_path, monkeypatch):
     """The fake L2 writes no code of its own, so nothing could write its mailbox: the
     commands can be tried without a sandbox."""
-    import experiments.l2.agent as agent
+    import orbit_audit.l2.agent as agent
 
     ran = []
     monkeypatch.setattr(agent, "run_l2", lambda tools, *args, **kwargs: ran.append(tools))

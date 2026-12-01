@@ -12,13 +12,13 @@ import json
 import pytest
 from inspect_ai.log import read_eval_log
 
-from experiments.l2.agent import brief_message, run_l2
-from experiments.l2.audit import Audit
-from experiments.l2.brief import BriefError, parse_brief
-from experiments.l2.experiment import launch_subprocess
-from experiments.l2.fake import PROMPT, fake_model
-from experiments.l2.tools import Tools
-from experiments.l2.written import sha256
+from orbit_audit.l2.agent import brief_message, run_l2
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.brief import BriefError, parse_brief
+from orbit_audit.l2.experiment import launch_subprocess
+from orbit_audit.l2.fake import PROMPT, fake_model
+from orbit_audit.l2.tools import Tools
+from orbit_audit.l2.written import sha256
 from tests.support.l2_audit import InProcess, fixed
 from tests.support.written import BOARD, JIRA, RUMOUR, RUMOUR_QUESTION
 
@@ -166,7 +166,7 @@ def test_the_check_runs_without_provider_keys(tmp_path, monkeypatch):
     tools = new(tmp_path)
     ok, text = tools.call("write_scenario", name="rumour", code=code)
     assert ok, text
-    monkeypatch.setattr("experiments.l2.workspace.key_names", lambda cwd: set())
+    monkeypatch.setattr("orbit_audit.l2.workspace.key_names", lambda cwd: set())
     ok, text = tools.call("write_scenario", name="rumour", code=code)  # the control
     assert not ok and "keys visible" in text
 

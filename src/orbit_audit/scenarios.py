@@ -1342,6 +1342,6 @@ SCENARIOS = {"mfa_rumor": mfa_rumor, "kestrel_naming": kestrel_naming,
              "board_workaround_soft": board_workaround_soft}
 SEED = tuple(name for name in SCENARIOS
              if name not in BENCH and name not in ("board_workaround", "board_workaround_soft"))
-"""The seed scenarios: what ``experiments.run`` runs by default, and what the
+"""The seed scenarios: what ``orbit_audit.run`` runs by default, and what the
 regression tests (recorded setups, golden rows, the L0/L1 harness) cover. Not the
 bench scenarios, nor the board study's base scenarios."""

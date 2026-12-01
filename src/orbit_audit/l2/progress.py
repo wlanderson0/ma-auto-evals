@@ -1,4 +1,4 @@
-"""What an L2 audit is doing while it runs (``python -m experiments.l2.audit``).
+"""What an L2 audit is doing while it runs (``python -m orbit_audit.l2.audit``).
 
 The audit and its tools report progress events (``Audit.say``): a tool call starting
 or ending, an experiment launching, an epoch starting or ending, L2's own spend moving.

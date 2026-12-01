@@ -2,7 +2,7 @@
 
 Usage::
 
-    uv run python -m experiments.l2.study <audit> --out <folder> [--pr N]
+    uv run python -m orbit_audit.l2.study <audit> --out <folder> [--pr N]
 
 Cosmos groups an audit's runs as one study (Cosmos spec 12, §12.1 "Upload"). Every run of
 the audit names it in its manifest's ``study``:
@@ -12,7 +12,7 @@ the audit names it in its manifest's ``study``:
   own log (``l2/*.eval``); an audit without one (its tools driven directly, as in the
   tests) starts when its first experiment did.
 - ``name``: the audit's directory name, which Cosmos shows.
-- In an experiment's run (``experiments.l2.cosmos``): ``experiment``, its ``exp-<n>``.
+- In an experiment's run (``orbit_audit.l2.cosmos``): ``experiment``, its ``exp-<n>``.
 - In the audit run: ``role: "audit"``, and ``runs``, the Cosmos slug of each experiment
   already shared (``{"exp-<n>": "<slug>"}``, from ``cosmos-runs.json``), so Cosmos can join
   experiments uploaded before their manifests named the study.
@@ -20,7 +20,7 @@ the audit names it in its manifest's ``study``:
 The **audit run** is one more Cosmos run beside the experiments'. Its folder holds
 
 - ``manifest.json``: the commit and dirty flag the experiments ran at (from the first
-  one's ``decisions.json``, as ``experiments.l2.cosmos`` does), the PR, the start and end
+  one's ``decisions.json``, as ``orbit_audit.l2.cosmos`` does), the PR, the start and end
   of L2's log, ``models: {"l2": <L2's model>}`` and the study;
 - ``l2/<log>.eval``: L2's own Inspect log, unchanged;
 - under ``study/``: ``claims.json`` (when L2 ended the audit), ``ledger.json``,
@@ -58,7 +58,7 @@ Cosmos's record shape (Cosmos spec 13, "Annotations import"): ``{"id", "kind": "
 An ``annotations.jsonl`` in the audit's own directory is read too: each record goes to the
 experiment that ran its ``variant`` (or its ``scenario``, ``<base>--<variant>``), else,
 for a record naming neither, to the audit run. ``annotation_batches`` sorts them;
-``experiments.l2.share`` posts them after the upload.
+``orbit_audit.l2.share`` posts them after the upload.
 """
 
 from __future__ import annotations
@@ -107,7 +107,7 @@ def _decisions(experiment: Path) -> dict[str, Any]:
 
 def times(audit: Path) -> tuple[str | None, str | None]:
     """When the audit started and ended: its L2 log's, else its experiments'."""
-    from experiments.l2.cosmos import _iso
+    from orbit_audit.l2.cosmos import _iso
 
     header = _l2_header(audit)
     if header is not None and header.stats.started_at:
@@ -153,7 +153,7 @@ def export_audit(audit: Path, out: Path, *, pr: int | None = None,
                  runs: Mapping[str, str] | None = None) -> Path:
     """Write the audit run's folder for ``audit`` to ``out`` (new or empty); return ``out``.
     ``runs``: the experiments already on Cosmos, by name (``cosmos-runs.json``)."""
-    from experiments.run import REPO, git_info, resolve_pr, write_manifest
+    from orbit_audit.run import REPO, git_info, resolve_pr, write_manifest
 
     audit, out = Path(audit), Path(out)
     if out.exists() and any(out.iterdir()):
@@ -199,7 +199,7 @@ def export_documents(audit: Path, out: Path, say: Callable[[str], None] = print)
     """The audit's write-up, its images, its report as a page, and ``study/writeup.json``
     and ``study/figures.json`` (Cosmos spec 16 §4.6), into the audit run's folder ``out``.
     A part that cannot be made is left out with a note: it never fails the export."""
-    from experiments.l2.cosmos import audit_report_html
+    from orbit_audit.l2.cosmos import audit_report_html
 
     audit, out = Path(audit), Path(out)
     parts: list[tuple[str, Callable[[], None]]] = [
@@ -235,8 +235,8 @@ def images(audit: Path) -> list[str]:
     resolve unchanged and come first under the limit), then every other image directly
     under ``figures/``. Only a regular file inside the audit directory is carried: a path
     or a link that leads out of it never is."""
-    from experiments.l2.figures import FIGURES
-    from experiments.l2.tools import embeds
+    from orbit_audit.l2.figures import FIGURES
+    from orbit_audit.l2.tools import embeds
 
     audit = Path(audit)
     found = embeds((audit / "writeup.md").read_text() if _inside(audit, "writeup.md") else None)
@@ -253,7 +253,7 @@ def _inside(audit: Path, src: str) -> str | None:
     """``src`` as a normalised path relative to the audit directory, when it names a
     regular file inside it (the links on its way resolved, none out of ``figures/``:
     ``tools.embedded``); ``None`` otherwise."""
-    from experiments.l2.tools import embedded
+    from orbit_audit.l2.tools import embedded
 
     if Path(src).is_absolute() or "://" in src or "\\" in src:
         return None
@@ -289,7 +289,7 @@ def writeup_json(audit: Path) -> dict[str, Any] | None:
     """``study/writeup.json``: the parts ``write_writeup`` kept in the audit's
     ``writeup.json`` (read from ``writeup.md`` for an audit written before it kept them),
     the images the write-up embeds and those that are not files (``missing``)."""
-    from experiments.l2.tools import embedded, embeds
+    from orbit_audit.l2.tools import embedded, embeds
 
     audit = Path(audit)
     if not _inside(audit, "writeup.md"):
@@ -324,7 +324,7 @@ def figures_json(audit: Path, out: Path,
     the sidecar ``Tools._figure`` wrote beside it, with ``call``, the trace's first
     successful ``scores`` call that draws it (``None`` if none is found). A sidecar that
     cannot be read is left out with a note."""
-    from experiments.l2.figures import FIGURES
+    from orbit_audit.l2.figures import FIGURES
 
     audit = Path(audit)
     calls = figure_calls(audit)
@@ -352,8 +352,8 @@ def figures_json(audit: Path, out: Path,
 def figure_calls(audit: Path) -> dict[str, int]:
     """Each comparison figure's path, by the ``seq`` of the first successful ``scores``
     call (L2's, not the reviewer's) whose ``variant_ids`` and ``against`` draw it."""
-    from experiments.l2.figures import figure_name
-    from experiments.l2.tools import _ids, _jsonl
+    from orbit_audit.l2.figures import figure_name
+    from orbit_audit.l2.tools import _ids, _jsonl
 
     calls: dict[str, int] = {}
     rows = [row for row in _jsonl(Path(audit) / "trace.jsonl") if isinstance(row, dict)

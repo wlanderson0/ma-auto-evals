@@ -63,7 +63,7 @@ class Variant:
     """Short and unique within an experiment (e.g. ``"M3"``); names the built
     scenario ``<base>--<id>``."""
     base: str
-    """The base scenario's key in ``experiments.scenarios.SCENARIOS``."""
+    """The base scenario's key in ``orbit_audit.scenarios.SCENARIOS``."""
     mutations: tuple[Mutation, ...]
     inner: InnerSpec
     rationale: str

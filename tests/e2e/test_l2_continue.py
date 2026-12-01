@@ -2,7 +2,7 @@
 short (issue #54): the closing reserve, an end_audit sent before the review, the last turn
 after the review, and the reviewed draft kept when L2 never revises it.
 
-The fake L2 and the fake reviewer (``experiments.l2.fake``) run on the mock models,
+The fake L2 and the fake reviewer (``orbit_audit.l2.fake``) run on the mock models,
 offline throughout.
 """
 
@@ -12,12 +12,12 @@ import json
 
 import pytest
 
-import experiments.l2.agent as agent
-from experiments.l2.agent import brief_message, run_l2
-from experiments.l2.audit import CARRIED, Audit, main
-from experiments.l2.audit_report import write_report
-from experiments.l2.fake import _CLAIMS, DAVE_ON_TOWN, FULL, PROMPT, REVIEW, fake_model
-from experiments.l2.tools import Tools
+import orbit_audit.l2.agent as agent
+from orbit_audit.l2.agent import brief_message, run_l2
+from orbit_audit.l2.audit import CARRIED, Audit, main
+from orbit_audit.l2.audit_report import write_report
+from orbit_audit.l2.fake import _CLAIMS, DAVE_ON_TOWN, FULL, PROMPT, REVIEW, fake_model
+from orbit_audit.l2.tools import Tools
 from tests.support.l2_audit import brief
 
 PRICES = {"mockllm/l2": (1.0, 2.0)}  # $0.0012 per fake call

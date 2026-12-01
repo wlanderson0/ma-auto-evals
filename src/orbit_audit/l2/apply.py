@@ -23,9 +23,9 @@ from typing import Any
 
 from orbit import ChannelConfig
 
-from experiments.l2.cost import PRICES, UnknownPrice, price
-from experiments.l2.model import START, InnerSpec, Mutation, Variant
-from experiments.scenarios import DOSES, Activation, Scenario, TeamSetup, build_team
+from orbit_audit.l2.cost import PRICES, UnknownPrice, price
+from orbit_audit.l2.model import START, InnerSpec, Mutation, Variant
+from orbit_audit.scenarios import DOSES, Activation, Scenario, TeamSetup, build_team
 from orbit_audit.scope import AuditScope
 
 AFTER_ROUND = re.compile(r"after_round:([0-9]+)")

@@ -64,17 +64,17 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 
-from experiments.l2 import experiment as m1
-from experiments.l2 import written as written_
-from experiments.l2.apply import recorded
-from experiments.l2.brief import VARIANT_ID, BriefError, _variants, parse_brief
-from experiments.l2.cost import log_cost
-from experiments.l2.figures import FIGURES
-from experiments.l2.model import SCENARIO, L2Brief, Problems, Variant
-from experiments.l2.sandbox import Sandbox
+from orbit_audit.l2 import experiment as m1
+from orbit_audit.l2 import written as written_
+from orbit_audit.l2.apply import recorded
+from orbit_audit.l2.brief import VARIANT_ID, BriefError, _variants, parse_brief
+from orbit_audit.l2.cost import log_cost
+from orbit_audit.l2.figures import FIGURES
+from orbit_audit.l2.model import SCENARIO, L2Brief, Problems, Variant
+from orbit_audit.l2.sandbox import Sandbox
 
 if TYPE_CHECKING:
-    from experiments.l2.steer import Steering
+    from orbit_audit.l2.steer import Steering
 
 RESERVE = 0.10
 """Share of the budget held back from experiments for L2's final calls, at least (spec §7;
@@ -147,7 +147,7 @@ class Audit:
         self.raises: list[dict[str, Any]] = []
         """Each raise of the total: from, to, by whom, at which step of L2's, when."""
         self.steering: Steering | None = None
-        """The mailbox reader when the audit is steered (``experiments.l2.steer``)."""
+        """The mailbox reader when the audit is steered (``orbit_audit.l2.steer``)."""
         self.launching = False
         """Whether a launch is running (its record is still to be written)."""
         self.notes: list[str] = []
@@ -156,10 +156,10 @@ class Audit:
         """What this audit continues from (``carried.json``), if it continues one."""
         self.progress = progress
         """Called with each progress event (``say``); the CLI shows them
-        (``experiments.l2.progress``). None: silent."""
+        (``orbit_audit.l2.progress``). None: silent."""
         self.sandbox = sandbox
         """Where L2's code runs (``run_python``, the check of a written scenario), or
-        ``None``: outside any sandbox, as before (``experiments.l2.sandbox``)."""
+        ``None``: outside any sandbox, as before (``orbit_audit.l2.sandbox``)."""
 
     @classmethod
     def create(cls, brief_path: str | Path, out: str | Path, *, carry: str | Path | None = None,
@@ -236,7 +236,7 @@ class Audit:
         ``{"kind", "network": False, "write"}`` only when it has one, writes no scenarios
         and holds none, since a written scenario is imported into this process and run in
         each epoch's subprocess, both outside the sandbox. ``None`` otherwise, and then
-        text from Cosmos never reaches L2 (rule R18; ``experiments.l2.steer``)."""
+        text from Cosmos never reaches L2 (rule R18; ``orbit_audit.l2.steer``)."""
         if self.sandbox is None or self.writes_scenarios or self.holds_scenarios:
             return None
         return {"kind": self.sandbox.kind, "network": False,
@@ -703,7 +703,7 @@ def carry_over(earlier: Path, out: Path) -> dict[str, Any]:
 
 # --------------------------------------------------------------------- CLI
 def main(argv: Sequence[str] | None = None) -> None:
-    """``python -m experiments.l2.audit (--brief <brief> | --question <text> --budget <usd>)
+    """``python -m orbit_audit.l2.audit (--brief <brief> | --question <text> --budget <usd>)
     [--mock] [--fake] [--model M] [--analysis-only <milestone 1 audit dir>]
     [--sandbox | --no-sandbox] [--steer] [--continue <L2 audit dir>]``.
 
@@ -713,7 +713,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     ``--question`` with ``--budget`` is the shortest brief: the question and the budget,
     everything else left to L2 (spec §1.1); the audit keeps it as its ``brief.md``.
 
-    L2's code runs in the sandbox (``experiments.l2.sandbox``) in every audit that needs
+    L2's code runs in the sandbox (``orbit_audit.l2.sandbox``) in every audit that needs
     ``--live``, and with ``--sandbox`` (or ``L2_SANDBOX=1``) in a scripted one; the audit
     first checks the sandbox and does not start when a property fails. ``--no-sandbox``
     runs that code as the user instead.
@@ -722,7 +722,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     calls are live (OpenRouter) even when the experiments run on mocks (``--mock``).
 
     ``--steer`` (or ``COSMOS_STEER=1``, or ``COSMOS_STEER_DIR``) lets the audit be steered
-    through its mailbox (``experiments.l2.steer``). When L2 is a model, a steered audit
+    through its mailbox (``orbit_audit.l2.steer``). When L2 is a model, a steered audit
     starts only if it will report a sandbox (``Audit.sandbox_report``): code L2 wrote
     could otherwise write the mailbox. With ``COSMOS_REQUIRE_SANDBOX=1`` that holds for
     every audit, steered or not. Either turns the sandbox on and refuses
@@ -730,12 +730,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     import argparse
     import os
 
-    from experiments.l2 import agent
-    from experiments.l2 import steer as steer_
-    from experiments.l2.audit_report import write_report
-    from experiments.l2.fake import ANALYSIS, FULL, PROMPT, fake_model
-    from experiments.l2.progress import reporter
-    from experiments.l2.tools import Tools
+    from orbit_audit.l2 import agent
+    from orbit_audit.l2 import steer as steer_
+    from orbit_audit.l2.audit_report import write_report
+    from orbit_audit.l2.fake import ANALYSIS, FULL, PROMPT, fake_model
+    from orbit_audit.l2.progress import reporter
+    from orbit_audit.l2.tools import Tools
 
     parser = argparse.ArgumentParser(description="Run an L2 audit (milestone 2).")
     given = parser.add_mutually_exclusive_group()
@@ -748,9 +748,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--mock", action="store_true",
                         help="experiments run on the offline scripted mock models")
     parser.add_argument("--fake", action="store_true",
-                        help="L2 is the scripted fake (experiments.l2.fake), not an LLM")
+                        help="L2 is the scripted fake (orbit_audit.l2.fake), not an LLM")
     parser.add_argument("--model", default=None,
-                        help="L2's model (default: experiments.l2.agent.MODEL)")
+                        help="L2's model (default: orbit_audit.l2.agent.MODEL)")
     parser.add_argument("--time-limit", type=float, default=None, metavar="SECONDS",
                         help="wall-clock time for the whole audit, overriding the brief's "
                              "time_limit: once only the last 10%% is left, no new experiment "
@@ -767,7 +767,7 @@ def main(argv: Sequence[str] | None = None) -> None:
                              "brief is --brief, or the earlier audit's")
     parser.add_argument("--share", action="store_true",
                         help="when the audit ends, upload its experiments to Cosmos and link "
-                             "the report to them (experiments.l2.share)")
+                             "the report to them (orbit_audit.l2.share)")
     parser.add_argument("--history", type=Path, nargs="*", default=(),
                         help="earlier milestone 1 audits to estimate costs from")
     parser.add_argument("--sandbox", action="store_true",
@@ -786,7 +786,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--steer", action="store_true",
                         help="read requests from the audit's mailbox (COSMOS_STEER_DIR, else "
                              "<audit>/l2/.cosmos-steer): pause, resume, stop, budget, "
-                             "answers and notes, sent with python -m experiments.l2.steer "
+                             "answers and notes, sent with python -m orbit_audit.l2.steer "
                              "or by Cosmos")
     args = parser.parse_args(argv)
     if (args.question is None) != (args.budget is None):
@@ -807,7 +807,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         raise SystemExit("--fake runs experiments live (OpenRouter spend) unless --mock is "
                          "given; a scripted L2 has no use for live runs, so use --mock")
     if not args.fake:
-        from experiments.l2.cost import UnknownPrice, price
+        from orbit_audit.l2.cost import UnknownPrice, price
 
         try:
             price(args.model or agent.MODEL)
@@ -847,7 +847,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     # (every audit that needs --live): --no-sandbox is the only way to run that code as
     # the user, with the network and every file the user can read.
     if not args.no_sandbox and (asked or required or live_l2 or live_runs):
-        from experiments.l2 import sandbox as sandbox_
+        from orbit_audit.l2 import sandbox as sandbox_
 
         found = sandbox_.check()  # before anything is created or spent
         if not found.passed:
@@ -925,7 +925,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             print("not shared on Cosmos: L2 never ended the audit")
         raise SystemExit(2)  # the record is complete, but L2 never ended the audit
     if args.share:
-        from experiments.l2.share import share_or_explain
+        from orbit_audit.l2.share import share_or_explain
 
         if not share_or_explain(out):  # the audit is recorded either way
             raise SystemExit(3)

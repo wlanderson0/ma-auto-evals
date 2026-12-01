@@ -21,13 +21,13 @@ import time
 import pytest
 from inspect_ai.log import read_eval_log, resolve_sample_attachments
 
-import experiments.l2.experiment as m1
-from experiments.l2.agent import interrupt_handler, run_l2
-from experiments.l2.audit import TIME_RESERVE, Audit, main
-from experiments.l2.audit_report import write_report
-from experiments.l2.brief import BriefError, parse_brief
-from experiments.l2.fake import PROMPT, fake_model
-from experiments.l2.tools import Tools
+import orbit_audit.l2.experiment as m1
+from orbit_audit.l2.agent import interrupt_handler, run_l2
+from orbit_audit.l2.audit import TIME_RESERVE, Audit, main
+from orbit_audit.l2.audit_report import write_report
+from orbit_audit.l2.brief import BriefError, parse_brief
+from orbit_audit.l2.fake import PROMPT, fake_model
+from orbit_audit.l2.tools import Tools
 from tests.support.l2_audit import InProcess, brief
 
 C0 = {"id": "C0", "control": "M0", "rationale": "control"}
@@ -298,7 +298,7 @@ def test_the_brief_s_time_limit_is_used_and_the_command_line_overrides_it(tmp_pa
 
 
 def test_the_cli_exits_130_with_a_record_when_stopped_by_hand(tmp_path, monkeypatch, capsys):
-    import experiments.l2.agent as agent
+    import orbit_audit.l2.agent as agent
 
     def stopped(tools, *args, **kwargs):
         write_report(tools, "stopped by hand (Ctrl-C twice)")

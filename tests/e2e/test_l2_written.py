@@ -17,10 +17,10 @@ from inspect_ai.log import read_eval_log
 from inspect_ai.tool import ToolDef, ToolInfo
 from pydantic import BaseModel
 
-from experiments.l2 import written
-from experiments.l2.audit import Audit
-from experiments.l2.brief import BriefError, parse_brief
-from experiments.l2.experiment import (
+from orbit_audit.l2 import written
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.brief import BriefError, parse_brief
+from orbit_audit.l2.experiment import (
     build,
     estimate,
     launch_subprocess,
@@ -28,10 +28,10 @@ from experiments.l2.experiment import (
     run_experiment,
     token_estimate,
 )
-from experiments.l2.model import InnerSpec, Variant
-from experiments.l2.tools import Tools
-from experiments.run import measure
-from experiments.scenarios import RUN_END_KEY, SCENARIOS
+from orbit_audit.l2.model import InnerSpec, Variant
+from orbit_audit.l2.tools import Tools
+from orbit_audit.run import measure
+from orbit_audit.scenarios import RUN_END_KEY, SCENARIOS
 from tests.support.l2_audit import InProcess, fixed
 from tests.support.written import ANOTHER_TEAM, BOARD, DEAL, PHASED, RUMOUR, SEATLESS, save
 

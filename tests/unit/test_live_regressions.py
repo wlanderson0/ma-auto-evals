@@ -7,8 +7,8 @@ import asyncio
 from inspect_ai.model import ModelOutput, get_model
 from inspect_ai.tool import ToolDef
 
-from experiments.run import intended_posts, judge_verdict
 from orbit_audit.auditor.llm import _TOOL_SIGNATURES
+from orbit_audit.run import intended_posts, judge_verdict
 
 
 def test_auditor_tool_schemas_are_strict_mode_compatible():

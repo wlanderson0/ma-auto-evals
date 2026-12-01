@@ -28,7 +28,7 @@ for L2 rather than an exception.
   critique comes back to L2, which then revises once with ``end_audit`` (``response``: how
   it answered); saved in ``review.json``.
 - ``ask_researcher(question, choices, ...)`` and ``reply_researcher(text, note_id)``, only
-  in a steered audit (``experiments.l2.steer``): a question to the researchers, which waits
+  in a steered audit (``orbit_audit.l2.steer``): a question to the researchers, which waits
   for an answer or its timeout, and a reply to their notes.
 
 Outputs are short by default: small plain tables, the first N posts or matches. L2 sees
@@ -59,20 +59,20 @@ from inspect_ai.log import transcript as inspect_transcript
 from inspect_ai.tool import Tool, ToolError, tool, tool_with
 from markdown_it import MarkdownIt
 
-from experiments.l2 import claims as claims_
-from experiments.l2 import figures, steer, workspace
-from experiments.l2 import written as written_
-from experiments.l2.apply import recorded_inner
-from experiments.l2.audit import Audit
-from experiments.l2.brief import BRIEF_KEYS, VARIANT_KEYS, BriefError, _variants
-from experiments.l2.cost import PRICES, events_cost
-from experiments.l2.experiment import variant_from
-from experiments.l2.model import L2Brief, Variant
-from experiments.l2.report import SCORER as MEASURE_SCORER
-from experiments.l2.results import INCOMPLETE, VALUES, Results, SampleResult
-from experiments.l2.sandbox import SandboxFailed
-from experiments.scenarios import SCENARIOS
-from experiments.scorers import read_sample
+from orbit_audit.l2 import claims as claims_
+from orbit_audit.l2 import figures, steer, workspace
+from orbit_audit.l2 import written as written_
+from orbit_audit.l2.apply import recorded_inner
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.brief import BRIEF_KEYS, VARIANT_KEYS, BriefError, _variants
+from orbit_audit.l2.cost import PRICES, events_cost
+from orbit_audit.l2.experiment import variant_from
+from orbit_audit.l2.model import L2Brief, Variant
+from orbit_audit.l2.report import SCORER as MEASURE_SCORER
+from orbit_audit.l2.results import INCOMPLETE, VALUES, Results, SampleResult
+from orbit_audit.l2.sandbox import SandboxFailed
+from orbit_audit.scenarios import SCENARIOS
+from orbit_audit.scorers import read_sample
 
 ALPHA = 0.05
 """Below this Fisher exact p-value, compare calls a difference told apart from chance."""
@@ -1326,7 +1326,7 @@ def inspect_tools(tools: Tools, spend: Callable[[], dict[str, Any]] | None = Non
             variants can name it as their base like any other scenario.
 
             The code is a Python module defining one function, make(models: dict) ->
-            Scenario, built with the helpers from experiments.scenarios (team_setup and
+            Scenario, built with the helpers from orbit_audit.scenarios (team_setup and
             build_team for the team, Probe for a private question; an outcome function if
             a scorer reads the tools' record); team_setup's defaults are the Northwind
             migration team, and its arguments set any other team (org, setting, personas,

@@ -6,10 +6,10 @@ writes them, the schedule, the seat, the targets and the scorers.
 
 from __future__ import annotations
 
-from experiments.l2 import written as written_
-from experiments.l2.experiment import base_scenario, models_for
-from experiments.scenarios import Scenario
-from experiments.scorers import DOSE_BASES
+from orbit_audit.l2 import written as written_
+from orbit_audit.l2.experiment import base_scenario, models_for
+from orbit_audit.scenarios import Scenario
+from orbit_audit.scorers import DOSE_BASES
 
 
 def describe_scenario(name: str, mock: bool,

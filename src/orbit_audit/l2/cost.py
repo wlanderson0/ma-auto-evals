@@ -104,7 +104,7 @@ def price(model: str, prices: Mapping[str, tuple[float, float]] = PRICES) -> tup
         return prices[model]
     if model.startswith(FREE_PREFIXES):
         return 0.0, 0.0
-    raise UnknownPrice(f"no price for {model!r}: add it to experiments/l2/cost.py PRICES "
+    raise UnknownPrice(f"no price for {model!r}: add it to src/orbit_audit/l2/cost.py PRICES "
                        f"(checked {PRICES_CHECKED})")
 
 

@@ -2,12 +2,12 @@
 
 Usage::
 
-    uv run python -m experiments.l2.share logs/l2-audit/<name> [--pr N]
+    uv run python -m orbit_audit.l2.share logs/l2-audit/<name> [--pr N]
 
-or ``--share`` on ``experiments.l2.audit``, which runs it when the audit ends. For each
+or ``--share`` on ``orbit_audit.l2.audit``, which runs it when the audit ends. For each
 experiment of the audit it
 
-1. exports it as a Cosmos run folder (``experiments.l2.cosmos``, whose manifest names the
+1. exports it as a Cosmos run folder (``orbit_audit.l2.cosmos``, whose manifest names the
    audit's study) in the audit's own ``cosmos/<exp>`` (written to a temporary folder
    first and moved into place when complete, so a folder there is always a whole export
    of this audit);
@@ -17,7 +17,7 @@ experiment of the audit it
    ``cosmos-runs.json``, so running the command again never uploads it twice.
 
 Then (after the links, below) it does the same for the audit run
-(``experiments.l2.study``: L2's own log, its claims, ledger, brief and records), in
+(``orbit_audit.l2.study``: L2's own log, its claims, ledger, brief and records), in
 ``cosmos/audit``, uploaded as ``"<audit> audit"`` and kept in ``cosmos-runs.json`` as
 ``audit``; the run Cosmos made must name the audit's study. Before that upload it asks
 the CLI (``--dry-run``) which files it would skip, and stops if they include the
@@ -28,7 +28,7 @@ study becomes one when shared again: only the audit run is uploaded.
 
 Before the audit run is exported, it waits until Cosmos has parsed every experiment's run
 (status ``ready``), 15 minutes at most, resolves the links
-(``experiments.l2.cosmos_links``) and writes them into ``report.md`` and ``writeup.md``,
+(``orbit_audit.l2.cosmos_links``) and writes them into ``report.md`` and ``writeup.md``,
 so the copies the audit run takes to Cosmos have them too; then it waits for the audit
 run, and posts the audit's ``annotations.jsonl`` files, if it has any (each experiment's,
 and the audit's own), to the runs that hold their targets (``POST
@@ -50,7 +50,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from experiments.l2.cosmos_links import (
+from orbit_audit.l2.cosmos_links import (
     Get,
     NotOnServer,
     Post,
@@ -60,7 +60,7 @@ from experiments.l2.cosmos_links import (
     resolve,
     sign_in,
 )
-from experiments.l2.study import (
+from orbit_audit.l2.study import (
     AUDIT_RUN,
     annotation_batches,
     annotation_files,
@@ -162,11 +162,11 @@ def share(audit_dir: Path, *, pr: int | None = None, upload: Upload = cosmos_upl
     """Export, upload and link every experiment of the audit, and its audit run; the
     links. ``skipped`` says which files of the audit run the upload would leave out
     (``cosmos_skipped`` with the real upload, else no check)."""
-    from experiments.l2.audit import Audit
-    from experiments.l2.audit_report import relink
-    from experiments.l2.brief import parse_brief
-    from experiments.l2.cosmos import export
-    from experiments.l2.tools import Tools
+    from orbit_audit.l2.audit import Audit
+    from orbit_audit.l2.audit_report import relink
+    from orbit_audit.l2.brief import parse_brief
+    from orbit_audit.l2.cosmos import export
+    from orbit_audit.l2.tools import Tools
 
     audit_dir = Path(audit_dir)
     tools = Tools(Audit(audit_dir, parse_brief(audit_dir / "brief.md")))
@@ -311,7 +311,7 @@ def share_or_explain(audit_dir: Path, **options: Any) -> bool:
         why = str(error) if isinstance(error, SystemExit) else (
             f"{type(error).__name__}: {error}")
         print(f"not shared on Cosmos: {why}\nshare it later with "
-              f"`uv run python -m experiments.l2.share {audit_dir}` (nothing is uploaded twice)")
+              f"`uv run python -m orbit_audit.l2.share {audit_dir}` (nothing is uploaded twice)")
         return False
     return True
 

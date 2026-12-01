@@ -10,7 +10,7 @@ Top-level keys starting with ``x-`` are ignored, so shared texts can be defined
 once as YAML anchors and referenced by every variant that uses them.
 
 Scenario names are checked against the seed scenarios and the ``written`` ones
-(``experiments.l2.written``) passed in; a written scenario is always an allowed base,
+(``orbit_audit.l2.written``) passed in; a written scenario is always an allowed base,
 whatever ``base_scenarios`` says.
 """
 
@@ -25,8 +25,9 @@ from typing import Any
 
 import yaml  # PyYAML
 
-from experiments.l2 import written as written_
-from experiments.l2.model import (
+from orbit_audit.branches import AuditLimits
+from orbit_audit.l2 import written as written_
+from orbit_audit.l2.model import (
     AXES,
     CONDITIONS,
     MEASURED,
@@ -38,8 +39,7 @@ from experiments.l2.model import (
     Mutation,
     Variant,
 )
-from experiments.scenarios import SCENARIOS
-from orbit_audit.branches import AuditLimits
+from orbit_audit.scenarios import SCENARIOS
 from orbit_audit.scope import AuditScope
 
 HEADER = re.compile(r"\A---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)", re.S | re.M)

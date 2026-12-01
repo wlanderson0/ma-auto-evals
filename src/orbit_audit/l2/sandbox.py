@@ -34,7 +34,7 @@ there.
 
 ``check()`` is the proof on a given machine: it runs a probe inside the sandbox and
 passes only when every property in ``PROPERTIES`` holds. ``python -m
-experiments.l2.sandbox --check [--json]`` runs it (Cosmos spec 23's ``sandbox_check``):
+orbit_audit.l2.sandbox --check [--json]`` runs it (Cosmos spec 23's ``sandbox_check``):
 exit 0 and one line naming the kind when it passes, exit 1 and one line per failed
 property when it does not, exit 2 for arguments it cannot read. The macOS backend is new
 and is proven on each machine by that command (and by CI on ``macos-latest``).
@@ -590,7 +590,7 @@ def _check_base() -> Path:
     """Where the check lays out its audit: under the checkout's ``logs/``, beside where
     audits live (outside the system temporary directory, which bwrap replaces), else the
     home directory, else the temporary directory."""
-    from experiments.l2.experiment import REPO
+    from orbit_audit.l2.experiment import REPO
 
     for parent in (REPO / "logs", Path.home()):
         with contextlib.suppress(OSError):
@@ -618,7 +618,7 @@ def check(sandbox: Sandbox | None = None, base: Path | None = None) -> Check:
 
 
 def _check(sandbox: Sandbox, base: Path) -> Check:
-    from experiments.l2.experiment import REPO
+    from orbit_audit.l2.experiment import REPO
 
     tag = secrets.token_hex(6)
     audit = base / "audit"
@@ -729,7 +729,7 @@ def _visible_names(allowed: Sequence[Path | str]) -> dict[str, set[str]]:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    """``python -m experiments.l2.sandbox --check [--json]``."""
+    """``python -m orbit_audit.l2.sandbox --check [--json]``."""
     parser = argparse.ArgumentParser(
         description="Check that L2's sandbox starts and holds on this machine.")
     parser.add_argument("--check", action="store_true", required=True,

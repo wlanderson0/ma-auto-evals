@@ -17,7 +17,7 @@ files, each line one JSON object with ``"schema": "cosmos.steer/1"``:
 Steering is off unless ``COSMOS_STEER=1`` or ``COSMOS_STEER_DIR`` is set, or the audit
 command gets ``--steer``. ``Steering`` is the audit's side; ``main`` is the command::
 
-    python -m experiments.l2.steer [--dir PATH] note "<text>" | pause | resume | stop
+    python -m orbit_audit.l2.steer [--dir PATH] note "<text>" | pause | resume | stop
         | budget <usd> | answer <ask_key> <choice> [--text "..."] | status [--json]
 
 Every reader and writer refuses a directory or file that is a symbolic link, is not the
@@ -966,7 +966,7 @@ class Steering:
                  + ", ".join(escape(c) for c in ask.choices)
                  + (f"; default {escape(ask.default)}" if ask.default is not None else "")
                  + f"; answers itself in {timeout} s. Answer with: python -m "
-                 f"experiments.l2.steer answer {ask.key} <choice>")
+                 f"orbit_audit.l2.steer answer {ask.key} <choice>")
         until = time.monotonic() + timeout
         stopped = self.audit.interrupts
         while True:
@@ -1244,7 +1244,7 @@ def _left(ask: Mapping[str, Any]) -> int | None:
 
 def parser() -> argparse.ArgumentParser:
     made = argparse.ArgumentParser(
-        prog="python -m experiments.l2.steer",
+        prog="python -m orbit_audit.l2.steer",
         description="Steer a running L2 audit through its mailbox (Cosmos spec 22 §5.1).")
     made.add_argument("--dir", type=Path, default=None,
                       help="the mailbox (default: COSMOS_STEER_DIR, else the newest "

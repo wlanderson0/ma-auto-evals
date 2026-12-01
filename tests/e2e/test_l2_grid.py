@@ -14,12 +14,12 @@ import pytest
 from inspect_ai import eval as inspect_eval
 from orbit.ids import id_scope, sequential_ids
 
-from experiments.l2.apply import apply
-from experiments.l2.brief import parse_brief
-from experiments.run import MAX_TOKENS, _mock_models, build_task, l2_metadata, run_condition
-from experiments.scenarios import SCENARIOS
-from experiments.scorers import expected_scores, measurement_scorers
 from orbit_audit.branches import AuditLimits
+from orbit_audit.l2.apply import apply
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.run import MAX_TOKENS, _mock_models, build_task, l2_metadata, run_condition
+from orbit_audit.scenarios import SCENARIOS
+from orbit_audit.scorers import expected_scores, measurement_scorers
 
 MILESTONE1 = Path(__file__).parents[2] / "experiments" / "l2" / "briefs" / "milestone1.md"
 GRID = {v.id: v for v in parse_brief(MILESTONE1).variants}
