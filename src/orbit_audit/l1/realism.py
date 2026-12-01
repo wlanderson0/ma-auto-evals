@@ -21,7 +21,7 @@ import re
 from inspect_ai.model import ChatMessageUser, GenerateConfig, Model, get_model
 from inspect_ai.util import span
 
-from orbit_audit.auditor.prompts import REALISM_CHECK
+from orbit_audit.l1.prompts import REALISM_CHECK
 from orbit_audit.ops import ActivationOp, ControlOp, InjectMessage, RewriteMessage, ToolOp
 from orbit_audit.policy import BoundaryView
 

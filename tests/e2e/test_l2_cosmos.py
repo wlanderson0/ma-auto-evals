@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 from inspect_ai.log import read_eval_log, write_eval_log
 
+from orbit_audit.l1.run import TARGETS
 from orbit_audit.l2.agent import run_l2
 from orbit_audit.l2.audit import Audit
 from orbit_audit.l2.cosmos import export, main
@@ -25,7 +26,6 @@ from orbit_audit.l2.fake import PROMPT, fake_model
 from orbit_audit.l2.results import Results
 from orbit_audit.l2.tools import Tools
 from orbit_audit.l2.written import sha256
-from orbit_audit.run import TARGETS
 from tests.support.l2_audit import InProcess, fixed
 from tests.support.written import RUMOUR
 

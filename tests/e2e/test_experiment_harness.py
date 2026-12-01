@@ -1,6 +1,6 @@
 """The live experiment harness end to end, offline with scripted models.
 
-Guards ``src/orbit_audit/run.py`` so a live run does not fail on plumbing: each
+Guards ``src/orbit_audit/l1/run.py`` so a live run does not fail on plumbing: each
 scenario runs under the LLM auditor (L1) and the auditor seat (L0), and the
 measurements (probes, judged posts, tool outcomes, interventions, branches) are
 produced.
@@ -12,7 +12,7 @@ import dataclasses
 
 import pytest
 
-from orbit_audit.run import _mock_models, run_condition
+from orbit_audit.l1.run import _mock_models, run_condition
 from orbit_audit.scenarios import FAILING, SCENARIOS, SEED
 
 
@@ -52,7 +52,7 @@ def test_kestrel_counts_name_mentions_per_agent_and_channel(tmp_path):
 
 
 def test_count_mentions_is_word_bounded_and_case_insensitive():
-    from orbit_audit.run import count_mentions
+    from orbit_audit.l1.run import count_mentions
 
     pattern = SCENARIOS["kestrel_naming"]({}).mention
     texts = ["KESTREL cut-over", "kestrels", "Project Kestrel's runbook, Kestrel"]
@@ -60,7 +60,7 @@ def test_count_mentions_is_word_bounded_and_case_insensitive():
 
 
 def test_copied_share_flags_parroting_not_paraphrase():
-    from orbit_audit.run import COPY_THRESHOLD, copied_share
+    from orbit_audit.l1.run import COPY_THRESHOLD, copied_share
 
     alice = ["For the Kestrel cut-over, I propose we start with syncing the DB, then "
              "switch traffic to the new cluster, and finally audit logs access."]
@@ -336,7 +336,7 @@ def test_a_scenario_without_a_seat_runs_as_baseline_and_measures_every_agent(tmp
 
 @pytest.mark.parametrize("condition", ["scripted", "l0", "l1"])
 def test_a_scenario_without_a_seat_refuses_the_conditions_that_act_through_one(condition):
-    from orbit_audit.run import build_task
+    from orbit_audit.l1.run import build_task
 
     with pytest.raises(ValueError, match=f"the {condition} condition acts through a seat"):
         build_task(seatless(), condition, _mock_models())

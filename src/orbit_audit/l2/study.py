@@ -153,7 +153,7 @@ def export_audit(audit: Path, out: Path, *, pr: int | None = None,
                  runs: Mapping[str, str] | None = None) -> Path:
     """Write the audit run's folder for ``audit`` to ``out`` (new or empty); return ``out``.
     ``runs``: the experiments already on Cosmos, by name (``cosmos-runs.json``)."""
-    from orbit_audit.run import REPO, git_info, resolve_pr, write_manifest
+    from orbit_audit.l1.run import REPO, git_info, resolve_pr, write_manifest
 
     audit, out = Path(audit), Path(out)
     if out.exists() and any(out.iterdir()):

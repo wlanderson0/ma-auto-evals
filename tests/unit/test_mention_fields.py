@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from orbit_audit.measures import mention_fields
+from orbit_audit.scoring.measures import mention_fields
 
 PATTERN = r"\bkestrel\b"
 

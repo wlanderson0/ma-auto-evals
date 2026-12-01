@@ -30,6 +30,14 @@ def test_saved_written_scenarios_import_only_what_the_shim_exports():
 def test_python_m_experiments_run_is_the_runner():
     # cosmos builds `python -m experiments.run` to reproduce a run.
     import experiments.run as old
-    import orbit_audit.run as new
+    import orbit_audit.l1.run as new
 
     assert old.main is new.main
+
+
+def test_the_auditor_package_still_exports_the_l0_and_l1_auditors():
+    import orbit_audit.auditor as old
+    import orbit_audit.l1 as new
+
+    for name in old.__all__:
+        assert getattr(old, name) is getattr(new, name)

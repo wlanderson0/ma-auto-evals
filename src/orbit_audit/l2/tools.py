@@ -72,7 +72,7 @@ from orbit_audit.l2.report import SCORER as MEASURE_SCORER
 from orbit_audit.l2.results import INCOMPLETE, VALUES, Results, SampleResult
 from orbit_audit.l2.sandbox import SandboxFailed
 from orbit_audit.scenarios import SCENARIOS
-from orbit_audit.scorers import read_sample
+from orbit_audit.scoring.scorers import read_sample
 
 ALPHA = 0.05
 """Below this Fisher exact p-value, compare calls a difference told apart from chance."""

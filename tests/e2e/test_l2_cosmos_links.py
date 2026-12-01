@@ -188,7 +188,7 @@ def test_a_count_links_every_message_it_counted(audit, monkeypatch):
     import dataclasses
 
     from orbit_audit.l2.results import Results
-    from orbit_audit.measures import own_mentions_by_post
+    from orbit_audit.scoring.measures import own_mentions_by_post
 
     tools, _ = audit
     real = Results.scenario

@@ -1,6 +1,6 @@
 """Render the team report from seed-audit results.
 
-    uv run python -m orbit_audit.report [logs/live/<run>/results.json] [--out PATH]
+    uv run python -m orbit_audit.l1.report [logs/live/<run>/results.json] [--out PATH]
 
 Without results (or with mock results) the report shows the seed-audit design
 and a pending note instead of charts.

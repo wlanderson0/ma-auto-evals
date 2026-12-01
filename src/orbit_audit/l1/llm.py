@@ -28,10 +28,10 @@ from inspect_ai.tool import ToolDef, ToolInfo
 from inspect_ai.util import span
 from pydantic import ValidationError
 
-from orbit_audit.auditor.prompts import AUDITOR_SYSTEM
 from orbit_audit.boundaries import Boundary
 from orbit_audit.branches import BudgetExhausted
 from orbit_audit.evidence import InterventionRecord, author_of
+from orbit_audit.l1.prompts import AUDITOR_SYSTEM
 from orbit_audit.ops import ControlOp, Halt, OpError, parse_op
 from orbit_audit.policy import AuditPolicy, BoundaryView
 

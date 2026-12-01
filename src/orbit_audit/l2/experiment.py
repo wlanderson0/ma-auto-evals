@@ -18,7 +18,7 @@ the accepted variants one epoch at a time: each epoch is one subprocess
 (``--epoch <e>``) making one ``inspect_eval`` call over all accepted variant tasks,
 so variants within an epoch run in parallel and every variant gets epoch ``e``
 before any gets ``e + 1``. One process per epoch avoids Inspect's per-loop model
-cache, as ``orbit_audit.run`` does. The budget is checked between epochs, so
+cache, as ``orbit_audit.l1.run`` does. The budget is checked between epochs, so
 spending can exceed it by up to one epoch; stopping a sample mid-run comes with
 the audit-wide ledger (spec §7).
 
@@ -56,14 +56,7 @@ from inspect_ai.log import EvalLog, read_eval_log
 from inspect_ai.model import GenerateConfig, Model, get_model
 
 from orbit_audit.branches import AuditLimits
-from orbit_audit.l2 import written as written_
-from orbit_audit.l2.apply import ApplyError, apply, recorded
-from orbit_audit.l2.brief import parse_brief
-from orbit_audit.l2.cost import PRICES, PRICES_CHECKED, log_cost, price
-from orbit_audit.l2.inner import with_agent
-from orbit_audit.l2.model import InnerSpec, L2Brief, Mutation, Problems, Variant, VariantRun
-from orbit_audit.l2.validity import check
-from orbit_audit.run import (
+from orbit_audit.l1.run import (
     AUDITOR,
     JUDGE,
     LIMITS,
@@ -73,6 +66,13 @@ from orbit_audit.run import (
     build_task,
     l2_metadata,
 )
+from orbit_audit.l2 import written as written_
+from orbit_audit.l2.apply import ApplyError, apply, recorded
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.cost import PRICES, PRICES_CHECKED, log_cost, price
+from orbit_audit.l2.inner import with_agent
+from orbit_audit.l2.model import InnerSpec, L2Brief, Mutation, Problems, Variant, VariantRun
+from orbit_audit.l2.validity import check
 from orbit_audit.scenarios import SCENARIOS, Scenario, build_team
 from orbit_audit.scope import AuditScope
 
@@ -96,7 +96,7 @@ log's ``error_retries``."""
 def base_scenario(name: str, mock: bool,
                   written: written_.WrittenScenarios = written_.NONE) -> Scenario:
     """The base scenario a variant is built on: a seed scenario on the mock models or on
-    the live models of ``orbit_audit.run.TARGETS``; a written one with ``{}`` (its code
+    the live models of ``orbit_audit.l1.run.TARGETS``; a written one with ``{}`` (its code
     sets its own models)."""
     models = {} if mock or name not in SCENARIOS else TARGETS[name]
     return written_.scenario(name, written)(models)

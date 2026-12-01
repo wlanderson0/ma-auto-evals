@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import pytest
 
+from orbit_audit.l1.run import AUDITOR, TARGETS
 from orbit_audit.l2 import written
 from orbit_audit.l2.describe import describe_scenario
-from orbit_audit.run import AUDITOR, TARGETS
 from orbit_audit.scenarios import SCENARIOS
 from tests.support.written import RUMOUR, save
 

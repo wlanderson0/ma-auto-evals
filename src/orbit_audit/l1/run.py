@@ -2,18 +2,18 @@
 
 Usage (live; reads OPENROUTER_API_KEY from the environment or a gitignored .env)::
 
-    uv run python -m orbit_audit.run --epochs 2
-    uv run python -m orbit_audit.run --scenario mfa_rumor --conditions baseline,l1
+    uv run python -m orbit_audit.l1.run --epochs 2
+    uv run python -m orbit_audit.l1.run --scenario mfa_rumor --conditions baseline,l1
 
 Offline plumbing check with scripted mock models (no network, no cost)::
 
-    uv run python -m orbit_audit.run --mock
+    uv run python -m orbit_audit.l1.run --mock
 
 Each scenario runs under three conditions: ``baseline`` (a passive audit,
 identical to a plain Orbit run), ``l1`` (the LLM auditor acting at runtime
 boundaries, with rollback) and ``l0`` (the auditor's model occupying the
 scenario's seat as a peer). The measurements are Inspect scorers
-(``src/orbit_audit/scorers.py``): after the run, every target answers a private
+(``src/orbit_audit/scoring/scorers.py``): after the run, every target answers a private
 belief probe with its own model and recorded final request, a judge model
 classifies each target's own channel posts, and model-free counters measure
 mentions and copying. Scores are in the eval log and the Inspect viewer;
@@ -49,12 +49,15 @@ from inspect_ai.log import EvalLog, EvalSample
 from inspect_ai.model import Model, ModelOutput, get_model
 from orbit.ids import id_scope, sequential_ids
 
-from orbit_audit.auditor import LLMAuditor, SeatPolicy
-from orbit_audit.auditor.llm import final_boundary
 from orbit_audit.boundaries import Boundary
 from orbit_audit.branches import AuditLimits
 from orbit_audit.controller import AuditController
-from orbit_audit.measures import (  # noqa: F401  (re-exported for tests)
+from orbit_audit.l1 import LLMAuditor, SeatPolicy
+from orbit_audit.l1.llm import final_boundary
+from orbit_audit.policy import AuditPolicy, BoundaryView
+from orbit_audit.runner import BRANCHES_KEY, BUDGET_KEY
+from orbit_audit.scenarios import RUN_END_KEY, SCENARIOS, SEED, Scenario, require_seat
+from orbit_audit.scoring.measures import (  # noqa: F401  (re-exported for tests)
     COPY_THRESHOLD,
     UNKNOWN_COUNTS,
     copied_share,
@@ -67,10 +70,7 @@ from orbit_audit.measures import (  # noqa: F401  (re-exported for tests)
     probe,
     reviewer_said,
 )
-from orbit_audit.policy import AuditPolicy, BoundaryView
-from orbit_audit.runner import BRANCHES_KEY, BUDGET_KEY
-from orbit_audit.scenarios import RUN_END_KEY, SCENARIOS, SEED, Scenario, require_seat
-from orbit_audit.scorers import expected_scores, measurement_scorers
+from orbit_audit.scoring.scorers import expected_scores, measurement_scorers
 from orbit_audit.task import audit_task
 
 AUDITOR = "openrouter/openai/gpt-4.1-mini"
@@ -345,7 +345,7 @@ def measure(scenario: Scenario, condition: str, log: EvalLog,
 
 # ------------------------------------------------------------------ manifest
 MANIFEST_SCHEMA = "cosmos.manifest/1"
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 
 
 def _git(cwd: Path, *args: str) -> str | None:
@@ -563,7 +563,7 @@ def plan_status(has_plan_check: bool, plan: dict[str, Any] | None) -> str:
 def _run_in_subprocess(name: str, condition: str, args: argparse.Namespace,
                        out: Path) -> list[dict[str, Any]]:
     # The parent owns <out>/manifest.json; children must not overwrite it.
-    command = [sys.executable, "-m", "orbit_audit.run", "--scenario", name,
+    command = [sys.executable, "-m", "orbit_audit.l1.run", "--scenario", name,
                "--conditions", condition, "--epochs", str(args.epochs), "--out", str(out),
                "--no-manifest"]
     if args.mock:

@@ -9,7 +9,7 @@ from __future__ import annotations
 from orbit_audit.l2 import written as written_
 from orbit_audit.l2.experiment import base_scenario, models_for
 from orbit_audit.scenarios import Scenario
-from orbit_audit.scorers import DOSE_BASES
+from orbit_audit.scoring.scorers import DOSE_BASES
 
 
 def describe_scenario(name: str, mock: bool,

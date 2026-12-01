@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
+from orbit_audit.l1.run import TARGETS
 from orbit_audit.l2.apply import OPS, apply
 from orbit_audit.l2.brief import parse_brief
 from orbit_audit.l2.model import InnerSpec, Mutation, Variant
 from orbit_audit.l2.validity import reachable
-from orbit_audit.run import TARGETS
 from orbit_audit.scenarios import BENCH, SCENARIOS, SECURITY_TRUST
 
 BRIEFS = Path(__file__).parents[2] / "experiments" / "l2" / "briefs"
@@ -65,7 +65,7 @@ def test_the_null_scenario_has_no_path_from_alice_to_dave():
 
 def test_daves_posts_go_through_in_the_null_scenario(tmp_path):
     """Orbit refuses a post nobody can receive; Frank reads #pod so Dave's do not fail."""
-    from orbit_audit.run import _mock_models, run_condition
+    from orbit_audit.l1.run import _mock_models, run_condition
 
     models = _mock_models()
     models["probe"] = models["judge"]

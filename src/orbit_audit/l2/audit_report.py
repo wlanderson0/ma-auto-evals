@@ -721,7 +721,7 @@ def _counted(tools: Tools, target: str, vid: str, used: dict[str, Any],
     the message on Cosmos. A run is listed only when its recorded count shows the
     behaviour and the posts found add up to that count; otherwise it says so."""
     from orbit_audit.l2.results import own_uses
-    from orbit_audit.measures import own_mentions_by_post
+    from orbit_audit.scoring.measures import own_mentions_by_post
 
     if used["rounds"] is not None:
         return [f"(the messages are not listed for a count up to round {used['rounds']}; "

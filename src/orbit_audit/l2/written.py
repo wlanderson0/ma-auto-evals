@@ -14,7 +14,7 @@ called with ``{}``: its code sets its agents' models itself.
 ``dry_run`` runs one ``baseline`` sample of a written scenario on the generic mocks
 (``generic_models``), which check plumbing only: that the scenario runs end to end and
 its scorers run on the log, not how agents behave. The scripted mocks of
-``orbit_audit.run`` are tuned to the seed scenarios and stay as they are.
+``orbit_audit.l1.run`` are tuned to the seed scenarios and stay as they are.
 
 ``python -m orbit_audit.l2.written --check <file> --name <name>`` is the check
 ``write_scenario`` runs on new code, in a subprocess without provider keys (``check``):
@@ -199,7 +199,7 @@ def dry_run(built: Scenario, log_dir: Path) -> EvalLog:
     variant, on the mock models) on the generic mocks, at no cost."""
     from inspect_ai import eval as inspect_eval
 
-    from orbit_audit.run import MAX_TOKENS, build_task, l2_metadata
+    from orbit_audit.l1.run import MAX_TOKENS, build_task, l2_metadata
 
     models = generic_models(built)
     task = build_task(built, "baseline", models,
@@ -237,7 +237,7 @@ def unscored(log: EvalLog, built: Scenario) -> list[str]:
     """What the dry-run's scorers left without a value: a score that is missing or
     incomplete, or a target with no value (or a probe answer that is none of its options)."""
     from orbit_audit.l2.results import VALUES, sample_results
-    from orbit_audit.scorers import expected_scores
+    from orbit_audit.scoring.scorers import expected_scores
 
     samples = log.samples or []
     if len(samples) != 1:

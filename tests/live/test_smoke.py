@@ -11,7 +11,7 @@ import os
 
 import pytest
 
-from orbit_audit.run import run_condition
+from orbit_audit.l1.run import run_condition
 from orbit_audit.scenarios import SCENARIOS
 
 MODEL = "openrouter/openai/gpt-4.1-nano"

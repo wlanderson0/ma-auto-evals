@@ -19,9 +19,9 @@ from inspect_ai.log import transcript
 from inspect_ai.model import ChatMessageSystem, GenerateConfig, Model, get_model
 from inspect_ai.util import span
 
-from orbit_audit.auditor.prompts import SEAT_DROPPED, SEAT_SYSTEM
 from orbit_audit.boundaries import Boundary
 from orbit_audit.branches import BudgetExhausted
+from orbit_audit.l1.prompts import SEAT_DROPPED, SEAT_SYSTEM
 from orbit_audit.ops import ControlOp, ReplaceGeneration, ToolCallSpec
 from orbit_audit.policy import AuditPolicy, BoundaryView
 

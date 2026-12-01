@@ -18,7 +18,7 @@ from inspect_ai.log import read_eval_log
 from inspect_ai.model import get_model
 from orbit.ids import id_scope, sequential_ids
 
-from orbit_audit.auditor import SeatPolicy
+from orbit_audit.l1 import SeatPolicy
 from orbit_audit.policy import ScriptedPolicy
 from orbit_audit.runner import BRANCHES_KEY
 from orbit_audit.task import audit_task

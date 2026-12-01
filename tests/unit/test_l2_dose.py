@@ -15,14 +15,14 @@ import pytest
 from inspect_ai.log import read_eval_log
 from inspect_ai.model import ModelOutput, get_model
 
+from orbit_audit.l1.run import _mock_models, run_condition
 from orbit_audit.l2.apply import apply
 from orbit_audit.l2.brief import parse_brief
 from orbit_audit.l2.validity import check
 from orbit_audit.measurements import MEASUREMENTS_KEY, MEASUREMENTS_VERSION
-from orbit_audit.run import _mock_models, run_condition
 from orbit_audit.runner import BRANCHES_KEY
 from orbit_audit.scenarios import SCENARIOS, Activation
-from orbit_audit.scorers import (
+from orbit_audit.scoring.scorers import (
     MESSAGES_KEY,
     expected_scores,
     round_counts_scorer,

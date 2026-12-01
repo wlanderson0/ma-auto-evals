@@ -13,7 +13,7 @@ from typing import Any
 from inspect_ai.model import ChatMessageAssistant, ModelOutput, get_model
 from inspect_ai.tool import ToolCall
 
-from orbit_audit.run import _mock_models, run_condition
+from orbit_audit.l1.run import _mock_models, run_condition
 from orbit_audit.scenarios import SCENARIOS, SEED
 
 GOLDEN_DIR = Path(__file__).parents[1] / "e2e" / "golden"

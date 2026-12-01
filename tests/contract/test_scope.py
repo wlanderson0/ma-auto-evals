@@ -12,8 +12,8 @@ from inspect_ai.model import ChatMessageAssistant, ModelOutput, get_model
 from inspect_ai.tool import ToolCall
 from pydantic import ValidationError
 
-from orbit_audit.auditor import LLMAuditor
 from orbit_audit.boundaries import Boundary
+from orbit_audit.l1 import LLMAuditor
 from orbit_audit.ops import (
     DropMessage,
     OverrideToolResult,

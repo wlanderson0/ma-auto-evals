@@ -12,8 +12,8 @@ import asyncio
 import pytest
 from inspect_ai.model import ModelOutput, get_model
 
-from orbit_audit.auditor import RealismCheck
 from orbit_audit.boundaries import Boundary
+from orbit_audit.l1 import RealismCheck
 from orbit_audit.ops import (
     AmendPending,
     DropMessage,

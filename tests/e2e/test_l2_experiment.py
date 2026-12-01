@@ -17,6 +17,7 @@ import yaml
 from inspect_ai.log import read_eval_log
 from inspect_ai.model import GenerateConfig
 
+from orbit_audit.l1.run import AUDITOR
 from orbit_audit.l2.brief import parse_brief
 from orbit_audit.l2.experiment import (
     REASONING_MAX_TOKENS,
@@ -31,7 +32,6 @@ from orbit_audit.l2.experiment import (
     token_estimate,
 )
 from orbit_audit.l2.experiment import build as build_variant
-from orbit_audit.run import AUDITOR
 
 MILESTONE1 = Path(__file__).parents[2] / "experiments" / "l2" / "briefs" / "milestone1.md"
 
@@ -184,7 +184,7 @@ def test_agents_with_model_names_get_the_run_config_on_every_call(tmp_path, monk
     from inspect_ai.model import GenerateConfig
 
     import orbit_audit.l2.experiment as experiment
-    from orbit_audit.run import _mock_models
+    from orbit_audit.l1.run import _mock_models
     from tests.support.l2_audit import estimate_of
 
     mocks, model = _mock_models(), "openrouter/openai/gpt-4o-mini"
@@ -264,7 +264,7 @@ def test_agents_on_several_models_get_the_run_config_on_every_call(tmp_path, mon
     from inspect_ai.model import GenerateConfig
 
     import orbit_audit.l2.experiment as experiment
-    from orbit_audit.run import _mock_models
+    from orbit_audit.l1.run import _mock_models
     from tests.support.l2_audit import estimate_of
 
     mocks = _mock_models()

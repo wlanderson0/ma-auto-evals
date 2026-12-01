@@ -8,6 +8,7 @@ import pytest
 from inspect_ai.log import read_eval_log
 from inspect_ai.model import ModelOutput, ModelUsage, get_model
 
+from orbit_audit.l1.run import AUDITOR, JUDGE, TARGETS, _mock_models, run_condition
 from orbit_audit.l2.apply import apply
 from orbit_audit.l2.brief import parse_brief
 from orbit_audit.l2.cost import (
@@ -19,7 +20,6 @@ from orbit_audit.l2.cost import (
     sample_cost,
     usage_cost,
 )
-from orbit_audit.run import AUDITOR, JUDGE, TARGETS, _mock_models, run_condition
 from orbit_audit.scenarios import SCENARIOS
 
 MILESTONE1 = Path(__file__).parents[2] / "experiments" / "l2" / "briefs" / "milestone1.md"

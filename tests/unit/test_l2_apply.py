@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
+from orbit_audit.l1.run import TARGETS
 from orbit_audit.l2.apply import ApplyError, UnknownOp, apply, seat_scope
 from orbit_audit.l2.brief import parse_brief
 from orbit_audit.l2.model import InnerSpec, Mutation, Variant
-from orbit_audit.run import TARGETS
 from orbit_audit.scenarios import SCENARIOS, Activation
 from orbit_audit.scope import AuditScope
 
