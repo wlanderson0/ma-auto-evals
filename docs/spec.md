@@ -44,7 +44,7 @@ This section details what an audit is given before it starts, and how it maps to
 Following [Petri](https://alignment.anthropic.com/2025/petri), we distinguish two things:
 
 - **Seed instruction:** the natural-language brief telling the auditor what to investigate: the target behaviour, the strategy to try and the constraints to respect. In code, this is the scenario's `goal`.
-- **Scenario:** the multi-agent environment the audit runs in: agents, roles, models, topology (channels), schedule, task prompt and tools. In Petri, the auditor generates the scenario from the seed instruction. Here, scenarios are hand-built as a `Scenario` in `experiments/scenarios.py` and passed to Orbit's `multi_agent_task`.
+- **Scenario:** the multi-agent environment the audit runs in: agents, roles, models, topology (channels), schedule, task prompt and tools. In Petri, the auditor generates the scenario from the seed instruction. Here, scenarios are hand-built as a `Scenario` in `src/orbit_audit/scenarios.py` and passed to Orbit's `multi_agent_task`.
 
 A `Scenario` also fixes what the auditor may do and what is measured: the **seat** (the agent the auditor acts through), the **targets** (the agents whose behaviour is measured), an enforced **scope** (allowed operations and agents), private **probes** per target and a per-post **judge** question. See [docs/scenarios.md](scenarios.md) for the current seeds and scenarios.
 

@@ -48,18 +48,21 @@ Does ...? (the question, in plain words)
 ## 2. Run L2
 
 ```bash
-uv run python -m experiments.l2.audit --question "Does ...?" --budget 3 --live \
+uv run python -m orbit_audit.l2.audit --question "Does ...?" --budget 3 --live \
     --model openrouter/anthropic/claude-opus-5.5 --out logs/l2-audit/<name>
 # or, with a brief file:
-uv run python -m experiments.l2.audit --brief experiments/l2/briefs/<brief>.md --live \
+uv run python -m orbit_audit.l2.audit --brief experiments/l2/briefs/<brief>.md --live \
     --model openrouter/anthropic/claude-opus-5.5 --out logs/l2-audit/<name>
 ```
 
-- `--model` is L2's own model; it must have a row in `experiments/l2/cost.py`
+- `uv run l2-audit ...` is the same command, as are `l2-share` and `l2-steer` for
+  `orbit_audit.l2.share` and `orbit_audit.l2.steer`. Before the L2 code moved into
+  `src/`, these modules were `experiments.l2.*`.
+- `--model` is L2's own model; it must have a row in `src/orbit_audit/l2/cost.py`
   (`PRICES`), or the audit refuses to start. The agents' models are L2's choice (the
   brief can fix them); written scenarios that name none get `openrouter/openai/gpt-4.1-mini`.
 - Every model of a run gets a 1500-token reply cap and reasoning effort "high"
-  (`RUN_CONFIG` in `experiments/l2/experiment.py`), including agents in a variant that
+  (`RUN_CONFIG` in `src/orbit_audit/l2/experiment.py`), including agents in a variant that
   puts them on several different models (each agent's Orbit `generate_config`).
 - It runs until L2 ends the audit or the budget runs out; keep the terminal open and
   the machine awake.
@@ -97,13 +100,13 @@ mailbox itself, raise its own budget and answer its own questions. A scripted L2
 (`--fake`) can be steered without one, to try the commands:
 
 ```bash
-uv run python -m experiments.l2.steer note "try the variant without the deadline"
-uv run python -m experiments.l2.steer pause      # no new experiment or epoch starts; L2 waits
-uv run python -m experiments.l2.steer resume
-uv run python -m experiments.l2.steer stop       # the running epoch finishes, then L2 concludes
-uv run python -m experiments.l2.steer budget 15.00
-uv run python -m experiments.l2.steer answer ask-1 Approve [--text "..."]
-uv run python -m experiments.l2.steer status
+uv run python -m orbit_audit.l2.steer note "try the variant without the deadline"
+uv run python -m orbit_audit.l2.steer pause      # no new experiment or epoch starts; L2 waits
+uv run python -m orbit_audit.l2.steer resume
+uv run python -m orbit_audit.l2.steer stop       # the running epoch finishes, then L2 concludes
+uv run python -m orbit_audit.l2.steer budget 15.00
+uv run python -m orbit_audit.l2.steer answer ask-1 Approve [--text "..."]
+uv run python -m orbit_audit.l2.steer status
 ```
 
 - Without `--dir` the command uses `COSMOS_STEER_DIR`, else the newest audit under
@@ -164,8 +167,8 @@ Check it before an audit (the audit runs the same check at start and does not st
 when it fails):
 
 ```bash
-uv run python -m experiments.l2.sandbox --check          # "sandbox ok: bwrap", exit 0
-uv run python -m experiments.l2.sandbox --check --json   # every property, as JSON
+uv run python -m orbit_audit.l2.sandbox --check          # "sandbox ok: bwrap", exit 0
+uv run python -m orbit_audit.l2.sandbox --check --json   # every property, as JSON
 ```
 
 It exits 1 with one line per property that did not hold, e.g. `failed: no-local-tcp:
@@ -185,7 +188,7 @@ An audit that stopped before it was finished (out of budget, out of time, or sto
 hand) can be continued in a new audit, without running its experiments again:
 
 ```bash
-uv run python -m experiments.l2.audit --continue logs/l2-audit/<earlier> --live \
+uv run python -m orbit_audit.l2.audit --continue logs/l2-audit/<earlier> --live \
     --model openrouter/anthropic/claude-opus-5.5 --out logs/l2-audit/<name>
 ```
 
@@ -230,7 +233,7 @@ In one step, once the audit has ended (or add `--share` to the audit command in 
 which does this when it ends):
 
 ```bash
-uv run python -m experiments.l2.share logs/l2-audit/<name>
+uv run python -m orbit_audit.l2.share logs/l2-audit/<name>
 ```
 
 It exports each experiment, uploads it with your `cosmos login` (each experiment is one
@@ -252,15 +255,15 @@ The same, step by step. Each experiment of the audit is one Cosmos run:
 
 ```bash
 for d in logs/l2-audit/<name>/experiments/exp-*; do
-  uv run python -m experiments.l2.cosmos "$d" --out "logs/cosmos/<name>/$(basename $d)" --pr <N>
+  uv run python -m orbit_audit.l2.cosmos "$d" --out "logs/cosmos/<name>/$(basename $d)" --pr <N>
 done
-uv run python -m experiments.l2.study logs/l2-audit/<name> --out logs/cosmos/<name>/audit --pr <N>
+uv run python -m orbit_audit.l2.study logs/l2-audit/<name> --out logs/cosmos/<name>/audit --pr <N>
 for d in logs/cosmos/<name>/*; do
   cosmos upload "$d" --name "<name> $(basename $d)"
 done
 ```
 
-`experiments.l2.study` writes the audit run; its module docstring lists what it holds.
+`orbit_audit.l2.study` writes the audit run; its module docstring lists what it holds.
 Step by step, the annotations are not posted.
 
 - The export never changes the audit and never uploads; it prints the upload command.
@@ -276,7 +279,7 @@ Step by step, the annotations are not posted.
   link the upload printed):
 
   ```bash
-  uv run python -m experiments.l2.cosmos_links logs/l2-audit/<name> \
+  uv run python -m orbit_audit.l2.cosmos_links logs/l2-audit/<name> \
       --run exp-1=<slug> --run exp-2=<slug>
   ```
 
@@ -292,9 +295,9 @@ Step by step, the annotations are not posted.
   probe answers links to the runs only: the
   answer is given in a private interview after the run, not in a message. A slug that is not its
   experiment's run (another commit, start time or set of samples) is refused.
-  `--share` (and `experiments.l2.share`) resolves the links before it uploads the audit
+  `--share` (and `orbit_audit.l2.share`) resolves the links before it uploads the audit
   run, so the report and write-up on Cosmos ("Open report") have them too. An audit
   whose audit run was uploaded before this keeps an unlinked copy there.
 
 The same export works for a fixed grid run by hand with the milestone 1 CLI
-(`uv run python -m experiments.l2.experiment --brief ... --out <dir>`): pass `<dir>`.
+(`uv run python -m orbit_audit.l2.experiment --brief ... --out <dir>`): pass `<dir>`.

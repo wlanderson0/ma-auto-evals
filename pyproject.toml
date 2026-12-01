@@ -37,6 +37,11 @@ constraint-dependencies = ["inspect-ai==0.3.263"]
 # ../orbit, see README ("Working on Orbit and orbit_audit together").
 orbit = { git = "https://github.com/jrhender/orbit", rev = "b233d86ddd979ff8e87162af07ec95ce447a1620" }
 
+[project.scripts]
+l2-audit = "orbit_audit.l2.audit:main"
+l2-share = "orbit_audit.l2.share:main"
+l2-steer = "orbit_audit.l2.steer:main"
+
 [build-system]
 requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"

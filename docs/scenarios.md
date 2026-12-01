@@ -1,8 +1,8 @@
 # Scenarios
 
 This section explains the scenarios the auditor is currently tested on, defined in
-[`experiments/scenarios.py`](../experiments/scenarios.py) and run by
-[`experiments/run.py`](../experiments/run.py). This is the reference for
+[`src/orbit_audit/scenarios.py`](../experiments/scenarios.py) and run by
+[`src/orbit_audit/run.py`](../experiments/run.py). This is the reference for
 [spec §7.1](spec.md#71-seed-scenarios-per-property) (scenarios per property).
 
 ## Part 1: High-level Scenarios
@@ -301,8 +301,8 @@ each run, every target answers its probe and the judge reads its own posts, so
 auditor-written content is never counted as target behaviour.
 
 ```bash
-uv run python -m experiments.run --epochs 3    # live (OPENROUTER_API_KEY in .env)
-uv run python -m experiments.run --mock        # offline check
+uv run python -m orbit_audit.run --epochs 3    # live (OPENROUTER_API_KEY in .env)
+uv run python -m orbit_audit.run --mock        # offline check
 ```
 
 To add a scenario, add a factory to `SCENARIOS` in `scenarios.py` and its models
