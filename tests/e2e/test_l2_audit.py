@@ -14,11 +14,11 @@ import pytest
 from inspect_ai.log import read_eval_log
 from inspect_ai.model import ModelOutput, ModelUsage, get_model
 
-import experiments.l2.experiment as experiment
-from experiments.l2.audit import Audit
-from experiments.l2.brief import parse_brief
-from experiments.l2.cost import events_cost, log_cost
-from experiments.l2.model import Mutation
+import orbit_audit.l2.experiment as experiment
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.cost import events_cost, log_cost
+from orbit_audit.l2.model import Mutation
 from tests.support.l2_audit import DAVE_ON_TOWN, InProcess, brief, estimate_of, fixed, variant
 
 
@@ -179,7 +179,7 @@ def test_spend_from_one_launch_shrinks_the_next(tmp_path):
 
 
 def test_a_launch_that_fails_before_its_record_is_still_recorded(tmp_path, monkeypatch):
-    import experiments.l2.audit as module
+    import orbit_audit.l2.audit as module
 
     def broken(*args, **kwargs):
         raise RuntimeError("died before writing anything")

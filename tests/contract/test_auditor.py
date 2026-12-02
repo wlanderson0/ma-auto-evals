@@ -14,9 +14,9 @@ from inspect_ai.model import ChatMessageAssistant, ModelOutput, ModelUsage, get_
 from inspect_ai.tool import ToolCall
 from orbit import ExecutionConfig, SchedulerConfig
 
-from orbit_audit.auditor import LLMAuditor, SeatPolicy
 from orbit_audit.boundaries import Boundary
 from orbit_audit.branches import AuditLimits
+from orbit_audit.l1 import LLMAuditor, SeatPolicy
 from orbit_audit.ops import ReplaceGeneration, ToolCallSpec
 from orbit_audit.policy import ScriptedPolicy, at_generation
 from orbit_audit.runner import BRANCHES_KEY, BUDGET_KEY

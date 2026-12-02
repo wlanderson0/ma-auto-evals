@@ -17,15 +17,15 @@ from pathlib import Path
 import pytest
 from inspect_ai.log import read_eval_log, write_eval_log
 
-from experiments.l2.agent import run_l2
-from experiments.l2.audit import Audit
-from experiments.l2.cosmos import export, main
-from experiments.l2.experiment import launch_subprocess, run_experiment
-from experiments.l2.fake import PROMPT, fake_model
-from experiments.l2.results import Results
-from experiments.l2.tools import Tools
-from experiments.l2.written import sha256
-from experiments.run import TARGETS
+from orbit_audit.l1.run import TARGETS
+from orbit_audit.l2.agent import run_l2
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.cosmos import export, main
+from orbit_audit.l2.experiment import launch_subprocess, run_experiment
+from orbit_audit.l2.fake import PROMPT, fake_model
+from orbit_audit.l2.results import Results
+from orbit_audit.l2.tools import Tools
+from orbit_audit.l2.written import sha256
 from tests.support.l2_audit import InProcess, fixed
 from tests.support.written import RUMOUR
 

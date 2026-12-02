@@ -1,7 +1,8 @@
-"""Auditor clients of the control API: the LLM auditor (L1), the seat (L0) and the realism check."""
+"""Moved to ``orbit_audit.l1``; import from there.
 
-from orbit_audit.auditor.llm import LLMAuditor, default_wake
-from orbit_audit.auditor.realism import RealismCheck
-from orbit_audit.auditor.seat import SeatPolicy
+Kept so ``from orbit_audit.auditor import LLMAuditor`` and the like still work.
+"""
+
+from orbit_audit.l1 import LLMAuditor, RealismCheck, SeatPolicy, default_wake
 
 __all__ = ["LLMAuditor", "RealismCheck", "SeatPolicy", "default_wake"]

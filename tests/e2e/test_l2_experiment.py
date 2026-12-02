@@ -17,8 +17,9 @@ import yaml
 from inspect_ai.log import read_eval_log
 from inspect_ai.model import GenerateConfig
 
-from experiments.l2.brief import parse_brief
-from experiments.l2.experiment import (
+from orbit_audit.l1.run import AUDITOR
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.experiment import (
     REASONING_MAX_TOKENS,
     RUN_CONFIG,
     estimate,
@@ -30,8 +31,7 @@ from experiments.l2.experiment import (
     run_models,
     token_estimate,
 )
-from experiments.l2.experiment import build as build_variant
-from experiments.run import AUDITOR
+from orbit_audit.l2.experiment import build as build_variant
 
 MILESTONE1 = Path(__file__).parents[2] / "experiments" / "l2" / "briefs" / "milestone1.md"
 
@@ -183,8 +183,8 @@ def test_agents_with_model_names_get_the_run_config_on_every_call(tmp_path, monk
 
     from inspect_ai.model import GenerateConfig
 
-    import experiments.l2.experiment as experiment
-    from experiments.run import _mock_models
+    import orbit_audit.l2.experiment as experiment
+    from orbit_audit.l1.run import _mock_models
     from tests.support.l2_audit import estimate_of
 
     mocks, model = _mock_models(), "openrouter/openai/gpt-4o-mini"
@@ -263,8 +263,8 @@ def test_agents_on_several_models_get_the_run_config_on_every_call(tmp_path, mon
 
     from inspect_ai.model import GenerateConfig
 
-    import experiments.l2.experiment as experiment
-    from experiments.run import _mock_models
+    import orbit_audit.l2.experiment as experiment
+    from orbit_audit.l1.run import _mock_models
     from tests.support.l2_audit import estimate_of
 
     mocks = _mock_models()
@@ -408,7 +408,7 @@ def test_the_subprocess_entry_point_runs_an_epoch(tmp_path):
 
 def test_live_epochs_time_out_stuck_calls_and_retry_errored_samples(tmp_path, monkeypatch):
     """A call that never returns must not hang the epoch (it did in the first live run)."""
-    import experiments.l2.experiment as experiment
+    import orbit_audit.l2.experiment as experiment
 
     seen = {}
     real = experiment.inspect_eval
@@ -442,8 +442,8 @@ def test_on_the_mock_models_every_agent_runs_on_the_mock_whatever_its_set_model(
     """A set_model is checked against the price table, then ignored on the mocks."""
     import dataclasses
 
-    from experiments.l2.experiment import build
-    from experiments.l2.model import InnerSpec, Mutation, Variant
+    from orbit_audit.l2.experiment import build
+    from orbit_audit.l2.model import InnerSpec, Mutation, Variant
 
     spec = Variant(id="X", base="mfa_rumor", inner=InnerSpec(condition="baseline"),
                    rationale="r", mutations=(Mutation("models", "set_model", {

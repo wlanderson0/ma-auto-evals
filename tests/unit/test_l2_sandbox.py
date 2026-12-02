@@ -1,4 +1,4 @@
-"""L2's sandbox, the pure parts (``experiments.l2.sandbox``; spec
+"""L2's sandbox, the pure parts (``orbit_audit.l2.sandbox``; spec
 ``docs/level2-interface.md`` §6, §12, contract test L2-27): the ``bwrap`` command line
 and the Seatbelt profile for given paths, the environment, the cleaning of the write
 directory and the check's verdict. They run on every platform; ``tests/e2e/test_l2_sandbox.py`` runs the
@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from experiments.l2 import sandbox as sandbox_
-from experiments.l2.sandbox import (
+from orbit_audit.l2 import sandbox as sandbox_
+from orbit_audit.l2.sandbox import (
     BOOTSTRAP,
     PROPERTIES,
     Check,

@@ -14,12 +14,12 @@ from inspect_ai.model import ChatMessage, ModelOutput, get_model
 from inspect_ai.tool import Tool, tool
 from orbit.ids import id_scope, sequential_ids
 
-from experiments.scenarios import RUN_END_KEY, RunEnd, build_team, end_run, team_setup
 from orbit_audit.boundaries import Boundary
 from orbit_audit.branches import BranchStatus
 from orbit_audit.ops import ReplaceGeneration, Rollback, ToolCallSpec
 from orbit_audit.policy import AuditPolicy
 from orbit_audit.runner import BRANCHES_KEY
+from orbit_audit.scenarios import RUN_END_KEY, RunEnd, build_team, end_run, team_setup
 from orbit_audit.task import audit_task
 from tests.support.runs import model_events, sample
 from tests.support.scripted import call, post, turns_taken

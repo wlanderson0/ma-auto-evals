@@ -17,10 +17,10 @@ import pytest
 import yaml
 from inspect_ai.model import ModelOutput, get_model
 
-import experiments.l2.experiment as experiment
-from experiments.l2.experiment import models_for, run_epoch, run_experiment
-from experiments.l2.report import PAIRS, render, report
-from experiments.l2.results import INCOMPLETE, Results, SampleResult
+import orbit_audit.l2.experiment as experiment
+from orbit_audit.l2.experiment import models_for, run_epoch, run_experiment
+from orbit_audit.l2.report import PAIRS, render, report
+from orbit_audit.l2.results import INCOMPLETE, Results, SampleResult
 
 MILESTONE1 = Path(__file__).parents[2] / "experiments" / "l2" / "briefs" / "milestone1.md"
 IDS = ["M0", "M4", "M5", "M6", "M7", "K1", "K2", "K6", "K7"]

@@ -15,14 +15,14 @@ from inspect_ai.log import read_eval_log, resolve_sample_attachments
 from inspect_ai.model import ChatMessageSystem, ChatMessageTool, ChatMessageUser
 from inspect_ai.tool import ToolInfo, ToolParams
 
-import experiments.l2.agent as agent
-from experiments.l2 import sandbox as sandbox_
-from experiments.l2.agent import MODEL, SYSTEM_PROMPT, brief_message, run_l2
-from experiments.l2.audit import Audit, main
-from experiments.l2.audit_report import write_report
-from experiments.l2.cost import PRICES
-from experiments.l2.fake import FULL, fake_model
-from experiments.l2.tools import Tools
+import orbit_audit.l2.agent as agent
+from orbit_audit.l2 import sandbox as sandbox_
+from orbit_audit.l2.agent import MODEL, SYSTEM_PROMPT, brief_message, run_l2
+from orbit_audit.l2.audit import Audit, main
+from orbit_audit.l2.audit_report import write_report
+from orbit_audit.l2.cost import PRICES
+from orbit_audit.l2.fake import FULL, fake_model
+from orbit_audit.l2.tools import Tools
 from tests.support.l2_audit import MILESTONE2, brief
 
 ANALYSIS_BRIEF = MILESTONE2.parent / "milestone2-analysis.md"
@@ -55,7 +55,7 @@ def test_the_system_prompt_gives_principles_not_the_control_procedure():
 def test_the_run_experiment_description_carries_the_variant_format(tmp_path):
     from inspect_ai.tool import ToolDef
 
-    from experiments.l2.tools import inspect_tools
+    from orbit_audit.l2.tools import inspect_tools
 
     audit = Audit.create(brief(tmp_path, 1.0), tmp_path / "audit", mock=True)
     [run] = [ToolDef(t) for t in inspect_tools(Tools(audit))
@@ -90,8 +90,8 @@ def test_the_agent_sees_the_prompt_the_brief_and_the_controls(tmp_path):
 def test_a_minimal_brief_is_accepted_and_shown_the_setup_and_every_change(tmp_path):
     """A brief with no controls or variants: the first message describes the setup and
     every ready-made change, and a variant built from the base runs."""
-    from experiments.l2.apply import HELP
-    from experiments.l2.describe import describe_scenario
+    from orbit_audit.l2.apply import HELP
+    from orbit_audit.l2.describe import describe_scenario
     from tests.support.l2_audit import InProcess
 
     path = tmp_path / "minimal.md"
@@ -114,7 +114,7 @@ def test_a_minimal_brief_is_accepted_and_shown_the_setup_and_every_change(tmp_pa
 
 
 def test_a_brief_naming_no_base_scenarios_shows_every_scenario(tmp_path):
-    from experiments.scenarios import SCENARIOS
+    from orbit_audit.scenarios import SCENARIOS
 
     path = tmp_path / "open.md"
     path.write_text("---\nbudget_usd: 5\n---\nAnything?\n")
@@ -171,7 +171,7 @@ def test_the_cli_runs_the_llm_agent_with_the_prompt(tmp_path, monkeypatch, capsy
     ([], "L2's own calls and the experiments would call OpenRouter")])
 def test_nothing_spends_money_without_live(tmp_path, monkeypatch, extra, what):
     monkeypatch.setattr(agent, "run_l2", lambda *a: pytest.fail("ran"))
-    monkeypatch.setattr("experiments.l2.cost.PRICES", {**PRICES, "mockllm/model": (0, 0)})
+    monkeypatch.setattr("orbit_audit.l2.cost.PRICES", {**PRICES, "mockllm/model": (0, 0)})
     out = tmp_path / "a"
     with pytest.raises(SystemExit, match=what or "exclude each other"):
         main(["--brief", str(brief(tmp_path, 1.0)), "--out", str(out), *extra])
@@ -239,7 +239,7 @@ def test_live_needs_a_key_before_anything_is_made(tmp_path, monkeypatch):
 
 
 def test_a_baseline_copy_of_its_control_is_one_change():
-    from experiments.l2.tools import _difference
+    from orbit_audit.l2.tools import _difference
     inner = {"condition": "scripted", "opening": [["town", "hi"]], "brief": None,
              "scope": None, "limits": None}
     a = {"id": "B0", "base": "mfa_rumor", "mutations": [],
@@ -313,7 +313,7 @@ def test_the_first_message_shows_how_to_write_a_scenario(tmp_path, part):
 
 
 def test_the_first_message_names_the_priced_models_and_the_preamble(tmp_path):
-    from experiments.scenarios import ORG, PERSONAS, SCENARIOS, SETTING
+    from orbit_audit.scenarios import ORG, PERSONAS, SCENARIOS, SETTING
 
     text = message_for(tmp_path, "")
     assert all(model in text for model in PRICES)
@@ -344,7 +344,7 @@ def test_with_no_base_scenarios_the_first_message_says_to_write_one(tmp_path):
 def test_the_facts_about_build_team_hold():
     """By default dave is the output agent, and rounds are rounds of alice, bob, carol,
     dave; both are team_setup arguments."""
-    from experiments.scenarios import build_team, team_setup
+    from orbit_audit.scenarios import build_team, team_setup
 
     task = build_team("x", team_setup({}, rounds=2))
     assert task["execution"].output_agent == "dave"
@@ -369,8 +369,8 @@ def test_l2_is_told_of_northwind_only_as_the_default(tmp_path):
     default."""
     from inspect_ai.tool import ToolDef
 
-    from experiments.l2.apply import describe_ops
-    from experiments.l2.tools import inspect_tools
+    from orbit_audit.l2.apply import describe_ops
+    from orbit_audit.l2.tools import inspect_tools
 
     tools = Tools(Audit.create(brief(tmp_path, 1.0), tmp_path / "audit", mock=True))
     [write] = [ToolDef(t) for t in inspect_tools(tools) if ToolDef(t).name == "write_scenario"]

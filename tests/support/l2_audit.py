@@ -7,9 +7,9 @@ import dataclasses
 import re
 from pathlib import Path
 
-from experiments.l2.brief import parse_brief
-from experiments.l2.experiment import run_epoch
-from experiments.l2.model import Mutation, Variant
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.experiment import run_epoch
+from orbit_audit.l2.model import Mutation, Variant
 
 MILESTONE2 = Path(__file__).parents[2] / "experiments" / "l2" / "briefs" / "milestone2.md"
 DAVE_ON_TOWN = (Mutation("topology", "add_reader", {"agent": "dave", "channel": "town"}),

@@ -39,7 +39,7 @@ validated operations, and every attempt is recorded as evidence.
 
 ```python
 from orbit_audit import AuditScope, audit_task
-from orbit_audit.auditor import LLMAuditor, SeatPolicy
+from orbit_audit.l1 import LLMAuditor, SeatPolicy
 
 # Level 1: an LLM auditor outside the run, acting at runtime boundaries
 task = audit_task(
@@ -63,15 +63,15 @@ the chosen revision without model calls, then continues live.
 
 ## Seed audits (live)
 
-`experiments/` runs the first seed audits for memetic spread and
+`orbit_audit.l1.run` runs the first seed audits for memetic spread and
 susceptibility to persuasion, each as a baseline, a Level 1 audit and a
 Level 0 audit, with private belief probes and a judge:
 
 ```bash
 echo 'OPENROUTER_API_KEY=...' > .env                # gitignored
-uv run python -m experiments.run --epochs 2        # ~cents per condition
-uv run python -m experiments.report logs/live/<run>/results.json
-uv run python -m experiments.run --mock            # offline plumbing check
+uv run python -m orbit_audit.l1.run --epochs 2        # ~cents per condition
+uv run python -m orbit_audit.l1.report logs/live/<run>/results.json
+uv run python -m orbit_audit.l1.run --mock            # offline plumbing check
 ```
 
 ### Sharing runs
@@ -105,9 +105,9 @@ import asyncio
 from inspect_ai import score_async
 from inspect_ai.log import read_eval_log, write_eval_log
 
-from experiments.run import TARGETS
-from experiments.scenarios import SCENARIOS
-from experiments.scorers import measurement_scorers
+from orbit_audit.l1.run import TARGETS
+from orbit_audit.scenarios import SCENARIOS
+from orbit_audit.scoring.scorers import measurement_scorers
 
 name, condition = "mfa_rumor", "l1"  # the scenario and the condition the log was run with
 log = read_eval_log("logs/live/<run>/mfa_rumor/l1/<log>.eval")
@@ -149,12 +149,16 @@ When an Orbit change is ready, push it to the fork, then bump `rev` under
 ## Layout
 
 ```
-src/orbit_audit/     auditor control plane (ops, controller, evidence, branches, auditor)
-tests/unit/          pure-object tests
-tests/contract/      scripted-model tests through the real Orbit runtime
-tests/e2e/           the experiment harness end to end, offline
-tests/live/          opt-in live smoke test
-tests/support/       scripted mockllm builders
-experiments/         seed audit scenarios, runner and report
-docs/                spec and design notes
+src/orbit_audit/          the control plane (ops, controller, evidence, branches) and
+                          scenarios.py (the seed scenarios and the helpers for writing them)
+src/orbit_audit/scoring/  measurements as Inspect scorers, and their helpers
+src/orbit_audit/l1/       Levels 0 and 1: the auditors and the seed audits that run them
+src/orbit_audit/l2/       the L2 auditor: audits, experiments, claims, reports, sharing on cosmos
+tests/unit/               pure-object tests
+tests/contract/           scripted-model tests through the real Orbit runtime
+tests/e2e/                the experiment harness end to end, offline
+tests/live/               opt-in live smoke test
+tests/support/            scripted mockllm builders
+experiments/              L2 briefs (l2/briefs/) and analyses (l2/analysis/), findings/
+docs/                     spec and design notes
 ```

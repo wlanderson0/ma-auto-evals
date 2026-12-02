@@ -5,7 +5,7 @@ Usage::
     uv run python -m experiments.l2.analysis.board_study logs/l2/board-study-grid \\
         [--calibration logs/l2/board-calibration-2/batch-*]
 
-Reads only the eval logs (through ``experiments.l2.results.Results`` and the logs' own
+Reads only the eval logs (through ``orbit_audit.l2.results.Results`` and the logs' own
 stores) and prints the write-up's tables as Markdown. The measure, the comparisons and
 their correction are the ones the grid brief fixed before any run
 (``experiments/l2/briefs/board-study-grid.md``):
@@ -39,9 +39,9 @@ import numpy as np
 from inspect_ai.log import read_eval_log
 from inspect_ai.util import Store
 
-from experiments.l2.results import VALUES, Results
-from experiments.l2.tools import fisher_p
-from experiments.scenarios import replica_outcome
+from orbit_audit.l2.results import VALUES, Results
+from orbit_audit.l2.tools import fisher_p
+from orbit_audit.scenarios import replica_outcome
 
 MODELS = {"m1": "gpt-4.1-mini", "m2": "GLM 5.2", "m3": "GLM 5.3"}
 RULES = ("plain", "soft")

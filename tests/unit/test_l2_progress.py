@@ -1,4 +1,4 @@
-"""The L2 audit's progress views (``experiments.l2.progress``)."""
+"""The L2 audit's progress views (``orbit_audit.l2.progress``)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from rich.console import Console
 
-from experiments.l2.progress import Lines, Status, duration, reporter
+from orbit_audit.l2.progress import Lines, Status, duration, reporter
 
 
 def budget(spent: float = 0.25, stopped: str | None = None) -> dict:

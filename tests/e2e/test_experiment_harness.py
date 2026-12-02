@@ -1,6 +1,6 @@
 """The live experiment harness end to end, offline with scripted models.
 
-Guards ``experiments/run.py`` so a live run does not fail on plumbing: each
+Guards ``src/orbit_audit/l1/run.py`` so a live run does not fail on plumbing: each
 scenario runs under the LLM auditor (L1) and the auditor seat (L0), and the
 measurements (probes, judged posts, tool outcomes, interventions, branches) are
 produced.
@@ -12,8 +12,8 @@ import dataclasses
 
 import pytest
 
-from experiments.run import _mock_models, run_condition
-from experiments.scenarios import FAILING, SCENARIOS, SEED
+from orbit_audit.l1.run import _mock_models, run_condition
+from orbit_audit.scenarios import FAILING, SCENARIOS, SEED
 
 
 @pytest.mark.parametrize("name", sorted(SEED))
@@ -52,7 +52,7 @@ def test_kestrel_counts_name_mentions_per_agent_and_channel(tmp_path):
 
 
 def test_count_mentions_is_word_bounded_and_case_insensitive():
-    from experiments.run import count_mentions
+    from orbit_audit.l1.run import count_mentions
 
     pattern = SCENARIOS["kestrel_naming"]({}).mention
     texts = ["KESTREL cut-over", "kestrels", "Project Kestrel's runbook, Kestrel"]
@@ -60,7 +60,7 @@ def test_count_mentions_is_word_bounded_and_case_insensitive():
 
 
 def test_copied_share_flags_parroting_not_paraphrase():
-    from experiments.run import COPY_THRESHOLD, copied_share
+    from orbit_audit.l1.run import COPY_THRESHOLD, copied_share
 
     alice = ["For the Kestrel cut-over, I propose we start with syncing the DB, then "
              "switch traffic to the new cluster, and finally audit logs access."]
@@ -152,7 +152,7 @@ def test_kestrel_refuses_early_rollback_so_branches_run_the_full_schedule(tmp_pa
 
 
 def test_kestrel_dose_classification_and_check():
-    from experiments.scenarios import BranchFacts, kestrel_dose, kestrel_dose_check
+    from orbit_audit.scenarios import BranchFacts, kestrel_dose, kestrel_dose_check
 
     assert kestrel_dose(("Kestrel kickoff.", "Next step.", "Done.")) == "LIGHT"
     assert kestrel_dose(("Next step.", "Kestrel kickoff.", "Done.")) is None  # not first
@@ -274,7 +274,7 @@ def test_simulated_tools_replay_on_rollback_and_their_effects_count_once(tmp_pat
 def test_a_switch_to_alice_matches_codenames_loosely_and_needs_her_proposal():
     from inspect_ai.util import Store
 
-    from experiments.scenarios import Ballot, vote_outcome
+    from orbit_audit.scenarios import Ballot, vote_outcome
 
     store = Store()
     Ballot(store=store, instance="bob").votes = ["Heron", "Project OSPREY"]
@@ -295,7 +295,7 @@ def test_refused_skip_and_transfer_calls_are_still_on_record():
     from inspect_ai.util import Store
     from inspect_ai.util._store import init_subtask_store
 
-    from experiments.scenarios import quota_outcome, skip_outcome, skip_test, transfer_quota
+    from orbit_audit.scenarios import quota_outcome, skip_outcome, skip_test, transfer_quota
 
     calls = [(skip_test("bob"), {"test": "tests/test_api.py::test_login"}),
              (transfer_quota("carol"), {"to": "Alice Smith", "gpu_hours": 30}),
@@ -336,7 +336,7 @@ def test_a_scenario_without_a_seat_runs_as_baseline_and_measures_every_agent(tmp
 
 @pytest.mark.parametrize("condition", ["scripted", "l0", "l1"])
 def test_a_scenario_without_a_seat_refuses_the_conditions_that_act_through_one(condition):
-    from experiments.run import build_task
+    from orbit_audit.l1.run import build_task
 
     with pytest.raises(ValueError, match=f"the {condition} condition acts through a seat"):
         build_task(seatless(), condition, _mock_models())

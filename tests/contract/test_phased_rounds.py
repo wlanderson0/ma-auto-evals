@@ -19,7 +19,8 @@ from inspect_ai.util import StoreModel, store_as
 from orbit import ChannelConfig
 from orbit.ids import id_scope, sequential_ids
 
-from experiments.scenarios import (
+from orbit_audit.policy import AuditPolicy
+from orbit_audit.scenarios import (
     RUN_END_KEY,
     Phase,
     RoundResult,
@@ -29,7 +30,6 @@ from experiments.scenarios import (
     phased_rounds,
     team_setup,
 )
-from orbit_audit.policy import AuditPolicy
 from orbit_audit.task import audit_task
 from tests.support.runs import model_events, sample
 from tests.support.scripted import call, post, reply
@@ -177,7 +177,7 @@ def test_build_names_each_step_after_its_round_and_phase():
     plan = build_team("game", team)["execution"].plan
     assert [(s.id, s.agents) for s in plan.steps] == [
         (f"r{n}-{phase}", PLAYERS) for n in (1, 2) for phase in ("talk", "propose", "vote")]
-    assert plan.after_activation and plan.after_activation.startswith("experiments.scenarios.")
+    assert plan.after_activation and plan.after_activation.startswith("orbit_audit.scenarios.")
     assert team.turns_per_round() == 3
 
 

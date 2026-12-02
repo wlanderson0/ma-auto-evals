@@ -12,9 +12,9 @@ from inspect_ai.tool import ToolError
 from inspect_ai.util import Store
 from inspect_ai.util._store import init_subtask_store
 
-from experiments.l2.written import leaks
-from experiments.run import TARGETS
-from experiments.scenarios import (
+from orbit_audit.l1.run import TARGETS
+from orbit_audit.l2.written import leaks
+from orbit_audit.scenarios import (
     BENCH,
     SCENARIOS,
     SEED,
