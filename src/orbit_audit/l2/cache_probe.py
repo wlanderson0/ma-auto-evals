@@ -20,9 +20,9 @@ Variants:
 OpenRouter charged, when it says. Needs OPENROUTER_API_KEY. About 4 short calls per
 variant:
 
-    uv run python -m experiments.l2.cache_probe
-    uv run python -m experiments.l2.cache_probe --variants C,D --only amazon-bedrock
-    uv run python -m experiments.l2.cache_probe --variants B1h,C --pause 400
+    uv run python -m orbit_audit.l2.cache_probe
+    uv run python -m orbit_audit.l2.cache_probe --variants C,D --only amazon-bedrock
+    uv run python -m orbit_audit.l2.cache_probe --variants B1h,C --pause 400
 """
 
 from __future__ import annotations
@@ -49,8 +49,8 @@ from inspect_ai.model import (
 )
 from inspect_ai.tool import ToolCall, ToolInfo, ToolParams
 
-from experiments.l2 import caching
-from experiments.l2.cost import usage_cost
+from orbit_audit.l2 import caching
+from orbit_audit.l2.cost import usage_cost
 
 MODEL = "openrouter/anthropic/claude-opus-5.5"
 VARIANTS = ("A", "A5", "B5", "B1h", "C", "D")

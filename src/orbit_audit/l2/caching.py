@@ -5,7 +5,7 @@ OpenRouter, with the default 5-minute TTL: its per-message marker needs list con
 L2's messages are strings. Alongside those markers, OpenRouter's top-level 1-hour
 ``cache_control`` did not take effect; without them it does, and that is what L2 uses
 (``agent._model``). This module is the explicit alternative, kept for the probe
-(``experiments.l2.cache_probe``, variants C and D) and as a fallback should a provider
+(``orbit_audit.l2.cache_probe``, variants C and D) and as a fallback should a provider
 stop honouring the top-level field.
 
 ``mark`` places every breakpoint itself, all with one TTL: the last tool, the system

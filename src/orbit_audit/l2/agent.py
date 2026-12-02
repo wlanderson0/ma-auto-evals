@@ -655,7 +655,7 @@ def _model(model: str | Model | None) -> str | Model | None:
             # (a 5-minute one did), so only those were ever cached (#54). Anthropic wants
             # longer-TTL breakpoints first; later Inspect versions also mark the history,
             # which would leave no breakpoint free. L2 needs 1 hour: it waits 10-15 min
-            # on experiments. Checked with experiments.l2.cache_probe (2026-11-19/20):
+            # on experiments. Checked with orbit_audit.l2.cache_probe (2026-11-19/20):
             # each call reads the previous prompt from the cache on Claude Platform on
             # AWS and on Bedrock; pinned to Bedrock, still after a 400 s pause, billed
             # at the 1-hour write rate.
