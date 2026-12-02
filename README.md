@@ -29,9 +29,6 @@ inside its own experiments; see [`docs/level2-interface.md`](docs/level2-interfa
 
 ![ma-auto-evals in detail: the L2 loop (hypothesise, design, run, analyse, claims and write-up), one audited run with the L1 auditor, evidence, Orbit's agents and the L0 seat on Inspect AI, and the run folders and L2 study files it writes](docs/architecture/architecture-detail.drawio.svg)
 
-Both files are draw.io diagrams saved as SVG: open them in [draw.io](https://www.drawio.com/)
-(desktop, web or the VS Code extension) to edit, and save in place.
-
 ## Setup
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.11+.
