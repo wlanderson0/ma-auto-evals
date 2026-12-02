@@ -16,6 +16,22 @@ currently the `l2/agent-generate-config` branch of
 `generate_config`, which L2 uses to give every agent the same run settings, and an
 optional per-developer claim limit in Orbit's Jira environment.
 
+## Architecture
+
+ma-auto-evals runs multi-agent evaluations on Orbit under three levels of auditor, and
+[Cosmos](https://github.com/Danhelo/cosmos) shows what they produce.
+
+![Overview: the researcher's brief goes to the L2 auditor in ma-auto-evals, which launches Orbit runs; an L1 auditor acts on a run and an L0 auditor plays one agent's seat; audit outputs are uploaded to Cosmos, whose comments and steering L2 reads back](docs/architecture/architecture-overview.drawio.svg)
+
+Inside ma-auto-evals, L2 is a research loop over experiments, and each audited run holds Orbit,
+the L1 and L0 auditors, the evidence record and Inspect AI. (L2 does not yet run L0 or L1 auditors
+inside its own experiments; see [`docs/level2-interface.md`](docs/level2-interface.md) §1.)
+
+![ma-auto-evals in detail: the L2 loop (hypothesise, design, run, analyse, claims and write-up), one audited run with the L1 auditor, evidence, Orbit's agents and the L0 seat on Inspect AI, and the run folders and L2 study files it writes](docs/architecture/architecture-detail.drawio.svg)
+
+Both files are draw.io diagrams saved as SVG: open them in [draw.io](https://www.drawio.com/)
+(desktop, web or the VS Code extension) to edit, and save in place.
+
 ## Setup
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.11+.
@@ -156,5 +172,5 @@ tests/e2e/           the experiment harness end to end, offline
 tests/live/          opt-in live smoke test
 tests/support/       scripted mockllm builders
 experiments/         seed audit scenarios, runner and report
-docs/                spec and design notes
+docs/                spec and design notes; architecture/ holds the diagrams
 ```
