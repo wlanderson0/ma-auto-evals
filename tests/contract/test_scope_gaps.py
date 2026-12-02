@@ -1,4 +1,4 @@
-"""Gaps found in the scope check (lean/scope-map.md, G1 and G2), now fixed.
+"""Gaps found in the scope check by the Lean model of PR #41 (G1 and G2), now fixed.
 
 Each test asserts the behaviour the scope promises, on a mock run.
 """
