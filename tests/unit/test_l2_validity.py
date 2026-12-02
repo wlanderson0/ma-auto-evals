@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from experiments.l2.apply import apply
-from experiments.l2.brief import parse_brief
-from experiments.l2.model import InnerSpec, Mutation, Problems, Variant
-from experiments.l2.validity import check, reachable
-from experiments.scenarios import SCENARIOS, build_team
+from orbit_audit.l2.apply import apply
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.model import InnerSpec, Mutation, Problems, Variant
+from orbit_audit.l2.validity import check, reachable
+from orbit_audit.scenarios import SCENARIOS, build_team
 from orbit_audit.scope import AuditScope
 
 MILESTONE1 = Path(__file__).parents[2] / "experiments" / "l2" / "briefs" / "milestone1.md"
@@ -168,7 +168,7 @@ def test_repeated_problems_are_listed_once():
 
 
 def test_a_malformed_activation_agent_is_a_build_error():
-    from experiments.l2.apply import ApplyError
+    from orbit_audit.l2.apply import ApplyError
 
     with pytest.raises(ApplyError, match="agent must be non-empty text"):
         problems(ADVOCATE, Mutation("schedule", "activate_agent",
@@ -309,7 +309,7 @@ def test_a_tool_with_an_optional_argument_is_rejected():
 
 
 def test_every_seed_and_bench_scenario_passes_the_tool_schema_check():
-    from experiments.l2.validity import optional_tool_arguments
+    from orbit_audit.l2.validity import optional_tool_arguments
 
     for name, make in SCENARIOS.items():
         assert optional_tool_arguments(make({})) == [], name

@@ -11,8 +11,8 @@ from typing import Any
 
 from inspect_ai.tool import ToolDef
 
-from experiments.run import TARGETS
-from experiments.scenarios import SCENARIOS, SEED
+from orbit_audit.l1.run import TARGETS
+from orbit_audit.scenarios import SCENARIOS, SEED
 
 SNAPSHOT = Path(__file__).parents[1] / "unit" / "golden" / "scenario_setup.json"
 

@@ -19,8 +19,8 @@ from inspect_ai.model import (
 )
 from inspect_ai.tool import ToolCall
 
-from orbit_audit.auditor import LLMAuditor
-from orbit_audit.auditor.llm import VIEW_LIMIT, _render
+from orbit_audit.l1 import LLMAuditor
+from orbit_audit.l1.llm import VIEW_LIMIT, _render
 from orbit_audit.scope import AuditScope
 from tests.support.runs import (
     info,

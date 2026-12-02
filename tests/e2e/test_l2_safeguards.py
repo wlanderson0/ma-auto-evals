@@ -10,11 +10,11 @@ from types import SimpleNamespace
 from inspect_ai.log import read_eval_log, resolve_sample_attachments
 from inspect_ai.model import ModelOutput, get_model
 
-from experiments.l2.agent import BLOCKED, run_l2
-from experiments.l2.audit import Audit
-from experiments.l2.audit_report import write_report
-from experiments.l2.experiment import safeguard_blocks
-from experiments.l2.fake import PROMPT
+from orbit_audit.l2.agent import BLOCKED, run_l2
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.audit_report import write_report
+from orbit_audit.l2.experiment import safeguard_blocks
+from orbit_audit.l2.fake import PROMPT
 from tests.support.l2_audit import brief
 
 PRICES = {"mockllm/l2": (1.0, 2.0)}
@@ -41,7 +41,7 @@ def l2_model(replies):
 
 
 def audit_for(tmp_path):
-    from experiments.l2.tools import Tools
+    from orbit_audit.l2.tools import Tools
 
     audit = Audit.create(brief(tmp_path, 1.0), tmp_path / "audit", mock=True)
     return Tools(audit, on_end=write_report)

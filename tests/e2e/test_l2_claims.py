@@ -1,4 +1,4 @@
-"""L2's claims, checked against the record (spec §6.4, L2-20; ``experiments.l2.claims``).
+"""L2's claims, checked against the record (spec §6.4, L2-20; ``orbit_audit.l2.claims``).
 
 One mock audit: the brief's control M0 (C0) and M0 with Dave on #town (V1), two
 epochs each, in one experiment (call 1), then a comparison (call 2), a transcript
@@ -14,9 +14,9 @@ import json
 
 import pytest
 
-from experiments.l2 import claims as claims_
-from experiments.l2.claims import ClaimError, check_claims, parse_claims
-from experiments.l2.results import Results
+from orbit_audit.l2 import claims as claims_
+from orbit_audit.l2.claims import ClaimError, check_claims, parse_claims
+from orbit_audit.l2.results import Results
 from tests.e2e.test_l2_tools import C0, V1, lines, new
 
 
@@ -38,7 +38,7 @@ def one(tools, **claim):
 
 
 def own_post(tools, variant, epoch, agent):
-    from experiments.l2.tools import post_ref
+    from orbit_audit.l2.tools import post_ref
 
     post = next(p for p in tools.posts(tools._sample(variant, epoch))
                 if p["label"] == f"agent:{agent}")
@@ -286,7 +286,7 @@ def test_the_recorded_measure_must_name_the_scorer_exactly(tmp_path, offline_mod
 
 
 def test_measure_of_reads_the_first_word_only():
-    from experiments.l2.claims import measure_of
+    from orbit_audit.l2.claims import measure_of
 
     assert measure_of("probe NOT_REQUIRED") == ("probe", None)
     assert measure_of("outcome.uses: any use") == ("outcome", "uses")
@@ -295,7 +295,7 @@ def test_measure_of_reads_the_first_word_only():
 
 def test_a_quote_the_auditor_wrote_in_the_targets_seat_may_be_copied(tools, monkeypatch):
     """The target's model sees its seat's scripted text as its own earlier message."""
-    from experiments.l2.tools import Tools
+    from orbit_audit.l2.tools import Tools
 
     real = Tools.posts
 
@@ -328,7 +328,7 @@ def test_the_correction_counts_every_variant_compared_with_the_control(
 
 def test_a_launch_of_a_single_variant_object_counts_for_the_measure(
         tmp_path, offline_module, monkeypatch):
-    from experiments.l2.claims import _launch_seqs
+    from orbit_audit.l2.claims import _launch_seqs
 
     tools = new(tmp_path)
     assert tools.call("run_experiment", variants=json.dumps(C0), epochs=1, rationale="a test launch")[0]

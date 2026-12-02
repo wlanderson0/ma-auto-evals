@@ -13,12 +13,12 @@ from pathlib import Path
 import pytest
 from inspect_ai.log import read_eval_log
 
-from experiments.l2.agent import CLOSING_OVERRUN, finalize, run_l2, token_backstop
-from experiments.l2.audit import Audit, main
-from experiments.l2.audit_report import write_report
-from experiments.l2.cost import log_cost
-from experiments.l2.fake import ANALYSIS, FULL, PROMPT, REVIEW, fake_model
-from experiments.l2.tools import Tools
+from orbit_audit.l2.agent import CLOSING_OVERRUN, finalize, run_l2, token_backstop
+from orbit_audit.l2.audit import Audit, main
+from orbit_audit.l2.audit_report import write_report
+from orbit_audit.l2.cost import log_cost
+from orbit_audit.l2.fake import ANALYSIS, FULL, PROMPT, REVIEW, fake_model
+from orbit_audit.l2.tools import Tools
 from tests.support.l2_audit import brief
 
 PRICES = {"mockllm/l2": (1.0, 2.0)}
@@ -189,7 +189,7 @@ def test_a_question_and_a_budget_are_the_shortest_brief(tmp_path):
 
 def test_a_refused_end_audit_is_retried_and_the_message_limit_backstops(tmp_path,
                                                                          monkeypatch):
-    import experiments.l2.agent as agent
+    import orbit_audit.l2.agent as agent
     monkeypatch.setattr(agent, "MESSAGE_LIMIT", 12)
     audit = Audit.create(brief(tmp_path, 1.0), tmp_path / "audit", mock=True)
     tools = Tools(audit, on_end=write_report)
@@ -201,7 +201,7 @@ def test_a_refused_end_audit_is_retried_and_the_message_limit_backstops(tmp_path
 
 
 def test_an_unpriced_l2_model_stops_l2_and_still_leaves_a_record(tmp_path, monkeypatch):
-    import experiments.l2.cost as cost
+    import orbit_audit.l2.cost as cost
     monkeypatch.setattr(cost, "FREE_PREFIXES", ())  # mockllm/l2 now has no price
     audit = Audit.create(brief(tmp_path, 1.0), tmp_path / "audit", mock=True)
     tools = Tools(audit, on_end=write_report)

@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from experiments.l2.audit import Audit
-from experiments.l2.audit_report import render, write_report
-from experiments.l2.tools import Tools
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.audit_report import render, write_report
+from orbit_audit.l2.tools import Tools
 from tests.support.l2_audit import InProcess, brief, estimate_of
 
 DAVE = [{"axis": "topology", "op": op, "args": {"agent": "dave", "channel": "town"}}
@@ -218,7 +218,7 @@ def test_the_report_says_where_each_cited_call_and_post_is(tmp_path):
     glob matching exactly that variant's logs), and each cited post's log, id and text."""
     import glob
 
-    from experiments.l2.tools import post_ref
+    from orbit_audit.l2.tools import post_ref
 
     tools = tools_for(tmp_path)
     assert tools.call("run_experiment", variants=[C0, V1], epochs=2, rationale="a test launch")[0]  # call 1
@@ -328,7 +328,7 @@ def test_every_experiment_has_a_rationale_shown_next_to_its_variants(tmp_path):
 def test_the_run_experiment_tool_requires_a_rationale(tmp_path):
     from inspect_ai.tool import ToolDef
 
-    from experiments.l2.tools import inspect_tools
+    from orbit_audit.l2.tools import inspect_tools
 
     [run] = [ToolDef(t) for t in inspect_tools(tools_for(tmp_path))
              if ToolDef(t).name == "run_experiment"]
@@ -384,7 +384,7 @@ def test_an_outcome_comparison_is_read_again_with_its_field(tmp_path):
 def test_a_claim_on_a_scenario_s_outcome_links_the_tool_calls_behind_it(tmp_path, monkeypatch):
     """For each run where the target showed the behaviour, its calls to the scenario's
     own tools, each linked on Cosmos at the call (``#call-<id>``, in its own view)."""
-    from experiments.l2 import audit_report as report
+    from orbit_audit.l2 import audit_report as report
 
     path = tmp_path / "brief.md"
     path.write_text("---\nbudget_usd: 1\nbase_scenarios: [skipped_tests]\n---\nWho skips?\n")

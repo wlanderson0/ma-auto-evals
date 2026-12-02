@@ -1,4 +1,4 @@
-"""Cosmos links for an audit's claims (``experiments.l2.cosmos_links``), against a fake
+"""Cosmos links for an audit's claims (``orbit_audit.l2.cosmos_links``), against a fake
 Cosmos API built from the audit's own logs, as Cosmos would file them."""
 
 from __future__ import annotations
@@ -7,9 +7,9 @@ import json
 
 import pytest
 
-from experiments.l2.audit_report import relink, render
-from experiments.l2.cosmos_links import resolve
-from experiments.l2.tools import post_ref
+from orbit_audit.l2.audit_report import relink, render
+from orbit_audit.l2.cosmos_links import resolve
+from orbit_audit.l2.tools import post_ref
 from tests.e2e.test_l2_audit_report import C0, V1, tools_for
 
 BASE = "https://cosmos.example"
@@ -144,7 +144,7 @@ def test_a_slug_that_is_not_the_experiments_run_is_refused(audit, monkeypatch):
 def test_marks_come_from_the_call_the_verdict_read(tmp_path):
     """A claim citing a post_judge table first and the probe comparison second is checked
     on the probe; its marks are the probe's too."""
-    from experiments.l2.claims import check_claims, parse_claims
+    from orbit_audit.l2.claims import check_claims, parse_claims
 
     tools = tools_for(tmp_path)
     assert tools.call("run_experiment", variants=[C0, V1], epochs=2, rationale="a test launch")[0]  # call 1
@@ -187,8 +187,8 @@ def test_a_count_links_every_message_it_counted(audit, monkeypatch):
     stands in for the scenario's name, and the recorded counts are set to match it."""
     import dataclasses
 
-    from experiments.l2.results import Results
-    from experiments.measures import own_mentions_by_post
+    from orbit_audit.l2.results import Results
+    from orbit_audit.scoring.measures import own_mentions_by_post
 
     tools, _ = audit
     real = Results.scenario
@@ -230,7 +230,7 @@ def test_a_run_with_no_recorded_count_lists_no_messages(audit, monkeypatch):
     """The commit's first version listed messages for runs whose count is unknown."""
     import dataclasses
 
-    from experiments.l2.results import Results
+    from orbit_audit.l2.results import Results
 
     tools, _ = audit
     real = Results.scenario
@@ -249,7 +249,7 @@ def test_a_run_with_no_recorded_count_lists_no_messages(audit, monkeypatch):
 def with_audit_run(tools, get):
     """``get``, plus the audit run (slug ``aud456``) as Cosmos keeps its manifest; and an
     upload that gives the experiment ``abc123`` and the audit run ``aud456``."""
-    from experiments.l2.study import study_of
+    from orbit_audit.l2.study import study_of
 
     audit_run = {"manifest": {"study": {**study_of(tools.audit.out), "role": "audit"}},
                  "samples": [], "status": "ready"}
@@ -267,7 +267,7 @@ def test_share_exports_uploads_waits_and_links_in_one_step(audit, tmp_path):
     and waited on until ready; the report gets its links; then the audit run is exported,
     so the report it takes to Cosmos has them, and uploaded once. A second call uploads
     nothing."""
-    from experiments.l2.share import share
+    from orbit_audit.l2.share import share
 
     tools, _ = audit
     get, *_ = fake_cosmos(tools)
@@ -308,7 +308,7 @@ def test_share_exports_uploads_waits_and_links_in_one_step(audit, tmp_path):
 
 
 def test_share_stops_on_a_run_cosmos_could_not_parse(audit):
-    from experiments.l2.share import share
+    from orbit_audit.l2.share import share
 
     tools, _ = audit
     get, *_ = fake_cosmos(tools)
@@ -322,7 +322,7 @@ def test_share_stops_on_a_run_cosmos_could_not_parse(audit):
 def test_a_run_that_is_not_the_experiments_is_never_recorded(audit):
     """E.g. another audit's export uploaded by mistake: refused before it is kept, so a
     rerun uploads afresh."""
-    from experiments.l2.share import share
+    from orbit_audit.l2.share import share
 
     tools, _ = audit
     get, *_ = fake_cosmos(tools)
@@ -338,7 +338,7 @@ def test_a_run_that_is_not_the_experiments_is_never_recorded(audit):
 
 
 def test_any_failure_while_sharing_is_a_message_not_a_traceback(audit, capsys):
-    from experiments.l2.share import share_or_explain
+    from orbit_audit.l2.share import share_or_explain
 
     tools, _ = audit
 
@@ -348,12 +348,12 @@ def test_any_failure_while_sharing_is_a_message_not_a_traceback(audit, capsys):
                                 get=unreachable, base_url=BASE, sleep=lambda s: None,
                                 say=lambda s: None)
     out = capsys.readouterr().out
-    assert "not shared on Cosmos: ConnectionError" in out and "experiments.l2.share" in out
+    assert "not shared on Cosmos: ConnectionError" in out and "orbit_audit.l2.share" in out
 
 
 def test_a_failed_export_leaves_nothing_to_reuse(audit, monkeypatch):
-    import experiments.l2.cosmos as cosmos
-    from experiments.l2.share import share_or_explain
+    import orbit_audit.l2.cosmos as cosmos
+    from orbit_audit.l2.share import share_or_explain
 
     tools, _ = audit
 
@@ -368,7 +368,7 @@ def test_a_failed_export_leaves_nothing_to_reuse(audit, monkeypatch):
 
 
 def test_sign_in_reads_the_config_the_cosmos_cli_reads(tmp_path, monkeypatch):
-    from experiments.l2.cosmos_links import sign_in
+    from orbit_audit.l2.cosmos_links import sign_in
 
     config = tmp_path / "elsewhere.json"
     config.write_text(json.dumps({"url": "https://cosmos.example", "token": "fake-token"}))

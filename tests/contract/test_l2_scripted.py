@@ -15,14 +15,14 @@ import pytest
 from inspect_ai import eval as inspect_eval
 from orbit.ids import id_scope, sequential_ids
 
-from experiments.l2.apply import apply, seat_scope
-from experiments.l2.brief import parse_brief
-from experiments.l2.inner import ScriptedHelper, scripted_policy, with_agent
-from experiments.run import _mock_models, make_policy, run_condition
-from experiments.scenarios import SCENARIOS, Activation
 from orbit_audit.boundaries import Boundary
+from orbit_audit.l1.run import _mock_models, make_policy, run_condition
+from orbit_audit.l2.apply import apply, seat_scope
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.inner import ScriptedHelper, scripted_policy, with_agent
 from orbit_audit.measurements import MEASUREMENTS_KEY
 from orbit_audit.policy import AuditPolicy, ScriptedPolicy
+from orbit_audit.scenarios import SCENARIOS, Activation
 from orbit_audit.task import audit_task
 
 MILESTONE1 = Path(__file__).parents[2] / "experiments" / "l2" / "briefs" / "milestone1.md"

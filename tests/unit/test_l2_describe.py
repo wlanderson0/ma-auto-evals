@@ -5,10 +5,10 @@ from __future__ import annotations
 
 import pytest
 
-from experiments.l2 import written
-from experiments.l2.describe import describe_scenario
-from experiments.run import AUDITOR, TARGETS
-from experiments.scenarios import SCENARIOS
+from orbit_audit.l1.run import AUDITOR, TARGETS
+from orbit_audit.l2 import written
+from orbit_audit.l2.describe import describe_scenario
+from orbit_audit.scenarios import SCENARIOS
 from tests.support.written import RUMOUR, save
 
 

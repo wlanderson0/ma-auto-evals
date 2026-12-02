@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from experiments.l2.brief import parse_brief
-from experiments.l2.experiment import build, run_experiment
-from experiments.l2.results import Results
-from experiments.scenarios import TEAM
+from orbit_audit.l2.brief import parse_brief
+from orbit_audit.l2.experiment import build, run_experiment
+from orbit_audit.l2.results import Results
+from orbit_audit.scenarios import TEAM
 from tests.support.l2_audit import InProcess
 
 BRIEFS = Path(__file__).resolve().parents[2] / "experiments" / "l2" / "briefs"

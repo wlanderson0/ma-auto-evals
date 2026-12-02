@@ -1,1 +1,4 @@
-"""Level 2 auditor (docs/level2-interface.md): variants, briefs and experiments."""
+"""L2 briefs (``briefs/``) and one-off analyses (``analysis/``).
+
+The L2 code is ``orbit_audit.l2``.
+"""

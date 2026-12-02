@@ -9,11 +9,11 @@ import json
 
 import pytest
 
-from experiments.l2.agent import CLOSING_OVERRUN, REVIEW_TURNS, run_l2
-from experiments.l2.audit import CLOSING_TURNS, RESERVE, Audit
-from experiments.l2.audit_report import write_report
-from experiments.l2.fake import PROMPT, REVIEW, fake_model
-from experiments.l2.tools import Tools
+from orbit_audit.l2.agent import CLOSING_OVERRUN, REVIEW_TURNS, run_l2
+from orbit_audit.l2.audit import CLOSING_TURNS, RESERVE, Audit
+from orbit_audit.l2.audit_report import write_report
+from orbit_audit.l2.fake import PROMPT, REVIEW, fake_model
+from orbit_audit.l2.tools import Tools
 from tests.support.l2_audit import brief
 
 PRICES = {"mockllm/l2": (1.0, 2.0)}  # $0.0012 per fake call

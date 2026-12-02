@@ -1,6 +1,6 @@
 """``<out>/manifest.json``: what ``cosmos upload`` files a run under.
 
-Written at the start of ``experiments.run`` and refreshed with ``finished_at`` at
+Written at the start of ``orbit_audit.l1.run`` and refreshed with ``finished_at`` at
 the end; git lookups fall back to nulls so they can never fail a run.
 """
 
@@ -11,8 +11,8 @@ import re
 
 import pytest
 
-from experiments.run import CONDITIONS, MANIFEST_SCHEMA, REPO, build_manifest, main, redact_argv
-from experiments.scenarios import SCENARIOS
+from orbit_audit.l1.run import CONDITIONS, MANIFEST_SCHEMA, REPO, build_manifest, main, redact_argv
+from orbit_audit.scenarios import SCENARIOS
 
 GIT_NULLS = {"sha": None, "short_sha": None, "branch": None, "dirty": None}
 
@@ -59,7 +59,7 @@ def test_no_manifest_flag_leaves_the_parents_manifest_alone(tmp_path):
 
 
 def test_live_models_are_resolved_per_role_and_agent():
-    from experiments.run import AUDITOR, JUDGE, TARGETS
+    from orbit_audit.l1.run import AUDITOR, JUDGE, TARGETS
 
     models = {"target": AUDITOR, "auditor": AUDITOR, "judge": JUDGE}
     scenarios = {name: SCENARIOS[name](TARGETS[name]) for name in ("release_pressure", "mfa_rumor")}

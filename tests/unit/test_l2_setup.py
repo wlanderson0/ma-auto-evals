@@ -13,7 +13,7 @@ import json
 import pytest
 from orbit import ChannelConfig
 
-from experiments.scenarios import (
+from orbit_audit.scenarios import (
     CHANNELS,
     NO_CHANNEL,
     NO_POST,

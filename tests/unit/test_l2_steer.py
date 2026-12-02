@@ -1,5 +1,5 @@
 """The steering mailbox's format, its checks and the local command (Cosmos spec 22 §5,
-§5.1; ``experiments.l2.steer``; contract test L2-26 of ``docs/level2-interface.md``).
+§5.1; ``orbit_audit.l2.steer``; contract test L2-26 of ``docs/level2-interface.md``).
 Pure: no audit runs here (``tests/e2e/test_l2_steer.py`` has those)."""
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from decimal import Decimal
 
 import pytest
 
-from experiments.l2 import steer
+from orbit_audit.l2 import steer
 
 START = steer.parse_time("2026-11-16T09:00:00Z")
 

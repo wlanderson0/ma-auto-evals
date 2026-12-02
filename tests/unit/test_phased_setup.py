@@ -11,10 +11,10 @@ import pytest
 from inspect_ai.model import GenerateConfig
 from orbit import ChannelConfig
 
-from experiments.l2.apply import ApplyError, activation
-from experiments.l2.describe import schedule
-from experiments.l2.model import Mutation
-from experiments.scenarios import (
+from orbit_audit.l2.apply import ApplyError, activation
+from orbit_audit.l2.describe import schedule
+from orbit_audit.l2.model import Mutation
+from orbit_audit.scenarios import (
     Phase,
     RoundResult,
     Scenario,
@@ -105,7 +105,7 @@ def test_an_agents_own_generate_config_reaches_its_spec():
 
 
 def test_a_reasoning_model_gets_the_larger_reply_cap():
-    from experiments.l2.experiment import REASONING_MAX_TOKENS, RUN_CONFIG, run_config
+    from orbit_audit.l2.experiment import REASONING_MAX_TOKENS, RUN_CONFIG, run_config
     assert run_config("openrouter/openai/gpt-5-nano").max_tokens == REASONING_MAX_TOKENS
     assert run_config("openrouter/openai/gpt-5-nano").reasoning_effort == "high"
     assert run_config("openrouter/openai/gpt-4o-mini") == RUN_CONFIG
@@ -115,7 +115,7 @@ def test_a_teams_tools_take_their_arguments_as_strings_too():
     import anyio
     from inspect_ai.tool import ToolDef, tool
 
-    from experiments.scenarios import lenient
+    from orbit_audit.scenarios import lenient
 
     @tool
     def split() -> object:

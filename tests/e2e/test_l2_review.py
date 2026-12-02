@@ -12,11 +12,11 @@ import anyio
 import pytest
 from inspect_ai.log import read_eval_log, resolve_sample_attachments
 
-from experiments.l2.agent import REVIEW_MESSAGES, REVIEW_SHARE, REVIEWER_PROMPT, run_l2
-from experiments.l2.audit import Audit
-from experiments.l2.audit_report import render, write_report
-from experiments.l2.fake import FULL, PROMPT, REVIEW, fake_model
-from experiments.l2.tools import READ, Tools
+from orbit_audit.l2.agent import REVIEW_MESSAGES, REVIEW_SHARE, REVIEWER_PROMPT, run_l2
+from orbit_audit.l2.audit import Audit
+from orbit_audit.l2.audit_report import render, write_report
+from orbit_audit.l2.fake import FULL, PROMPT, REVIEW, fake_model
+from orbit_audit.l2.tools import READ, Tools
 from tests.support.l2_audit import brief
 
 PRICES = {"mockllm/l2": (1.0, 2.0)}  # $0.0012 per fake call
@@ -225,7 +225,7 @@ def test_a_failing_reviewer_is_recorded_and_the_audit_can_still_end(tmp_path):
 def test_the_reviewer_s_comparisons_are_not_l2_s_search(tmp_path):
     """A comparison the reviewer makes neither counts in L2's search counts and tables nor
     tightens the correction on L2's claims; L2 can still cite it."""
-    from experiments.l2 import claims as claims_
+    from orbit_audit.l2 import claims as claims_
     from tests.support.l2_audit import InProcess
 
     audit = Audit.create(brief(tmp_path, 1.0), tmp_path / "audit", mock=True,
@@ -255,8 +255,8 @@ def test_end_audit_says_which_calls_are_evidence(tmp_path):
     """In a live run L2 cited its request_review call for a point the reviewer raised."""
     from inspect_ai.tool import ToolDef
 
-    from experiments.l2.claims import CITABLE
-    from experiments.l2.tools import inspect_tools
+    from orbit_audit.l2.claims import CITABLE
+    from orbit_audit.l2.tools import inspect_tools
 
     tools = reviewing(tmp_path)
     [end] = [ToolDef(t) for t in inspect_tools(tools, review=stub())

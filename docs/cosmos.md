@@ -3,7 +3,7 @@
 ## What cosmos is
 
 [cosmos](https://cosmos.danhelo.com) is the team's private site for ma-auto-evals
-runs. You upload the folder that `experiments.run` writes, and cosmos files it
+runs. You upload the folder that `orbit_audit.l1.run` writes, and cosmos files it
 under its PR and commit. From one link, anyone on the team can read the
 transcripts, see who wrote each message (an agent or the auditor), walk the
 auditor's branches, diff two branches and check every intervention. It
@@ -39,7 +39,7 @@ project admin and the site admin (server settings, disk use, project requests).
    and press **Create token**. Copy it at once: it is shown only once. An
    **upload** token can only upload, which is all `cosmos upload` needs; a
    **full** token can do anything you can do in the browser. L2's share
-   (`experiments.l2.share`) also reads its runs back, so it needs a full token
+   (`orbit_audit.l2.share`) also reads its runs back, so it needs a full token
    saved with `cosmos login`: an upload-only token stops at its first
    `GET /api/runs/{slug}` with 403. Revoke tokens on the same page.
 3. Install the CLI. `Danhelo/cosmos` is private: accept your GitHub invitation
@@ -72,8 +72,8 @@ project admin and the site admin (server settings, disk use, project requests).
 From the ma-auto-evals checkout:
 
 ```bash
-uv run python -m experiments.run --pr <N> --epochs 2   # live: needs OPENROUTER_API_KEY in .env
-uv run python -m experiments.run --pr <N> --mock       # or offline, no key
+uv run python -m orbit_audit.l1.run --pr <N> --epochs 2   # live: needs OPENROUTER_API_KEY in .env
+uv run python -m orbit_audit.l1.run --pr <N> --mock       # or offline, no key
 cosmos upload logs/live/<run>
 ```
 
@@ -127,7 +127,7 @@ To attach the HTML report, render it into the run folder before uploading; the
 run page then has an **Open report** button:
 
 ```bash
-uv run python -m experiments.report logs/live/<run>/results.json --out logs/live/<run>/report.html
+uv run python -m orbit_audit.l1.report logs/live/<run>/results.json --out logs/live/<run>/report.html
 ```
 
 A findings file in the folder (a JSON list of `{"title", "body"}` objects, like
@@ -146,7 +146,7 @@ Inspect does not find the hook). `uv sync` removes it again, so run with
 ```bash
 uv pip install 'cosmos-evals[inspect]'   # or, from a checkout: uv pip install -e '../cosmos[inspect]'
 uv run --no-sync cosmos doctor           # "plugin" and "stream" say whether a run would stream
-COSMOS_STREAM=1 uv run --no-sync python -m experiments.run --pr <N> --epochs 2
+COSMOS_STREAM=1 uv run --no-sync python -m orbit_audit.l1.run --pr <N> --epochs 2
 cosmos upload logs/live/<run>
 ```
 
@@ -206,7 +206,7 @@ prints `cosmos: no live run opened` and carries on; upload the run as usual.
 ## CI
 
 Not enabled yet. The plan is a workflow in ma-auto-evals that runs the offline
-mock suite (`experiments.run --mock`) on every PR, uploads it and puts the run
+mock suite (`orbit_audit.l1.run --mock`) on every PR, uploads it and puts the run
 link on the PR. It needs no model key. Once the cosmos GitHub App is installed
 on this repository, the workflow uploads with GitHub's own OIDC token, with no
 secret to store; until then it would need an upload token as a repository

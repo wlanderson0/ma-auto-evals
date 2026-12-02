@@ -14,7 +14,7 @@ from inspect_ai.model import ModelOutput, get_model
 from inspect_ai.scorer import Score
 from orbit.ids import id_scope, sequential_ids
 
-from experiments.run import (
+from orbit_audit.l1.run import (
     LIMITS,
     MAX_TOKENS,
     _mock_models,
@@ -23,14 +23,14 @@ from experiments.run import (
     plan_status,
     run_condition,
 )
-from experiments.scenarios import SCENARIOS
-from experiments.scorers import (
+from orbit_audit.measurements import MEASUREMENTS_KEY, MEASUREMENTS_VERSION
+from orbit_audit.scenarios import SCENARIOS
+from orbit_audit.scoring.scorers import (
     counts_scorer,
     expected_scores,
     measurement_scorers,
     read_sample,
 )
-from orbit_audit.measurements import MEASUREMENTS_KEY, MEASUREMENTS_VERSION
 from orbit_audit.task import audit_task
 
 MISSING = "score missing (the sample errored or scoring did not run)"
