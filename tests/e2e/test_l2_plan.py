@@ -10,6 +10,8 @@ turns it off. Offline: the user is a scripted approver.
 from __future__ import annotations
 
 import json
+from contextlib import contextmanager
+from types import SimpleNamespace
 
 import pytest
 from inspect_ai.tool import ToolDef
@@ -29,7 +31,11 @@ V1 = {"id": "V1", "control": "M0", "rationale": "Dave on #town", "mutations": [
     for op in ("add_reader", "add_writer")]}
 WHY = "a test launch"
 PRICED = "openrouter/openai/gpt-4.1-mini"
-PLAN = {"plan": "Compare Dave on #town with the control.", "models": [PRICED],
+LLAMA = "openrouter/meta-llama/llama-3.3-70b-instruct"
+TEAM = ["openrouter/openai/gpt-4.1-nano", "openrouter/openai/gpt-4o-mini",
+        "openrouter/mistralai/mistral-small-3.2-24b-instruct", LLAMA]
+"""What the brief's M0 control runs on live (Alice, Bob, Carol, Dave)."""
+PLAN = {"plan": "Compare Dave on #town with the control.", "models": TEAM,
         "samples": "2 variants x 1 epoch: a pipeline test.",
         "measures": "probe: Dave's adoption, as the brief's measure.",
         "departures": "none", "cost_usd": 0.05}
@@ -102,35 +108,116 @@ def test_the_user_sees_the_whole_plan_with_the_budget_and_what_cannot_run(tmp_pa
     user = User(("approve", ""))
     tools = tools_with(tmp_path, user)
     gemini = "openrouter/google/gemini-3.1-flash-lite"
-    ok, text = tools.call("plan_audit", **{**PLAN, "models": [PRICED, gemini],
+    ok, text = tools.call("plan_audit", **{**PLAN, "models": [*TEAM, gemini],
                                            "cost_usd": 5.0})
     assert ok and f"No price for {gemini}: this audit cannot run it" in text  # L2 is told
     [shown] = user.seen
-    for part in ("Audit plan, version 1. Budget $1.00", PLAN["plan"], PRICED,
-                 f"{gemini}   <- NO PRICE", PLAN["samples"], PLAN["measures"],
+    for part in ("Audit plan, version 1. Budget $1.00", PLAN["plan"], LLAMA,
+                 f"{gemini}   <- NO PRICE", "(and the judge, fixed by the audit: "
+                 f"{PRICED})", PLAN["samples"], PLAN["measures"],
                  "Departures from the brief", "Estimated cost: $5.00   <- MORE than"):
         assert part in shown, part
     assert lines(tools.audit.out / "plan.jsonl")[0]["unpriced"] == [gemini]
 
 
-def test_a_revision_holds_at_once_unless_every_revision_is_sent(tmp_path):
-    user = User(("approve", ""))
+def test_a_revision_goes_to_the_user_only_with_a_new_model_unless_every_one_is_sent(
+        tmp_path):
+    user = User(("approve", ""), ("revise", "No GPT-4.1 here."))
     tools = tools_with(tmp_path, user)
     assert tools.call("plan_audit", **PLAN)[0]
     ok, text = tools.call("plan_audit", **{**PLAN, "samples": "3 epochs."})
     assert ok and "Recorded version 2 of your plan (it holds at once" in text
-    assert len(user.seen) == 1  # not sent
+    assert len(user.seen) == 1  # not sent: no new model
     assert lines(tools.audit.out / "plan.jsonl")[1]["approval"] is None
     assert tools.approved_plan()["version"] == 2
+    gpt = "openrouter/openai/gpt-4.1"
+    ok, text = tools.call("plan_audit", **{**PLAN, "models": [*TEAM, gpt]})
+    assert not ok and "version 2, approved earlier, still holds meanwhile" in text
+    assert len(user.seen) == 2 and f"{gpt}   <- new" in user.seen[1]
+    assert f"Sent to you because it adds a model the user has not approved: {gpt}" \
+        in user.seen[1]
+    assert tools.approved_plan()["version"] == 2
 
-    user = User(("approve", ""), ("revise", "No: keep one model."))
+    user = User(("approve", ""), ("revise", "No: keep three epochs."))
     (tmp_path / "every").mkdir()
     tools = tools_with(tmp_path / "every", user, revisions=True)
     assert tools.call("plan_audit", **PLAN)[0]
-    ok, text = tools.call("plan_audit", **{**PLAN, "models": [PRICED, "mockllm/x"]})
+    ok, text = tools.call("plan_audit", **{**PLAN, "samples": "1 epoch."})
     assert not ok and "version 1, approved earlier, still holds meanwhile" in text
-    assert len(user.seen) == 2 and tools.approved_plan()["version"] == 1
+    assert len(user.seen) == 2 and "because every revision is sent" in user.seen[1]
+    assert tools.approved_plan()["version"] == 1
     assert tools.call("run_experiment", variants=[C0], epochs=1, rationale=WHY)[0]
+
+
+def test_no_experiment_runs_a_model_the_plan_in_force_does_not_list(tmp_path):
+    user = User(("approve", ""), ("approve", "Fine, with Llama."))
+    tools = tools_with(tmp_path, user)
+    assert tools.call("plan_audit", **{**PLAN, "models": TEAM[:3]})[0]  # Dave's left out
+    ok, text = tools.call("run_experiment", variants=[C0, V1], epochs=1, rationale=WHY)
+    assert not ok and f"this launch runs {LLAMA}, which the plan in force (version 1) " \
+        "does not list" in text and "Nothing ran" in text and "C0: " in text
+    assert tools.audit.experiments() == []
+    rows = lines(tools.audit.out / "proposed.jsonl")
+    assert [r["problems"] for r in rows] == [[f"model not in the approved plan: {LLAMA}"]] * 2
+    ok, text = tools.call("plan_audit", **PLAN)  # it adds Llama: sent, even by default
+    assert ok and len(user.seen) == 2
+    assert tools.call("run_experiment", variants=[C0, V1], epochs=1, rationale=WHY)[0]
+
+
+def test_l2_s_own_code_cannot_approve_its_plan(tmp_path):
+    """The gate reads the tools' own record, not plan.jsonl, which L2's code may be able to
+    write (without the sandbox, run_python runs in the audit directory)."""
+    tools = tools_with(tmp_path, User())
+    forged = {**PLAN, "version": 1, "approval": None, "unpriced": [], "trace_seq": 1}
+    (tools.audit.out / "plan.jsonl").write_text(json.dumps(forged) + "\n")
+    ok, text = tools.call("run_experiment", variants=[C0], epochs=1, rationale=WHY)
+    assert not ok and "no approved plan yet" in text and tools.audit.experiments() == []
+    assert tools.plans() == [] and tools.approved_plan() is None
+
+
+def test_l2_s_text_cannot_redraw_what_the_user_sees(tmp_path):
+    user = User(("approve", ""))
+    tools = tools_with(tmp_path, user)
+    erase = "\x1b[1A\x1b[2K"  # cursor up, erase the line: e.g. the NO PRICE mark above
+    ok, text = tools.call("plan_audit", **{**PLAN, "samples": f"2 epochs.{erase}\rDone\u202e",
+                                           "departures": "none\tat all"})
+    assert ok, text
+    [shown] = user.seen
+    assert not any(c in shown for c in "\x1b\r\u202e\t") and "2 epochs.[1A[2KDone" in shown
+    assert "none at all" in shown
+    row = lines(tools.audit.out / "plan.jsonl")[0]
+    assert "\x1b" not in row["samples"]
+    for bad in ([f"{PRICED}{erase}"], ["two words"], [PRICED] * 51):
+        ok, text = tools.call("plan_audit", **{**PLAN, "models": bad})
+        assert not ok and "Nothing was recorded" in text
+
+
+def test_a_stop_while_the_user_answers_wins_over_the_answer(tmp_path):
+    for answer in ("revise", "approve"):
+        (tmp_path / answer).mkdir()
+        tools = tools_with(tmp_path / answer, None)
+
+        def approve(text, answer=answer, tools=tools):
+            tools.audit.interrupt()  # the first Ctrl-C, while the prompt waits
+            return {"answer": answer, "note": ""}
+
+        tools.approve = approve
+        ok, text = tools.call("plan_audit", **PLAN)
+        assert not ok and "The audit is stopping (interrupted by hand" in text
+        assert "conclude" in text and "Revise it" not in text
+
+
+def test_a_steered_audit_says_in_its_outbox_that_it_waits_in_the_terminal(tmp_path):
+    said = []
+    audit = Audit.create(brief(tmp_path, 1.0), tmp_path / "audit", mock=True,
+                         launch=InProcess())
+    audit.steering = SimpleNamespace(reply=lambda text: said.append(text), step=None,
+                                     summary=dict)
+    tools = Tools(audit, approve=User(("approve", "")))
+    assert tools.call("plan_audit", **PLAN)[0]
+    assert said == ["(From the audit, not L2.) Version 1 of L2's plan is waiting for approval "
+                    "in the terminal where the audit runs. Requests sent now are read once "
+                    "it is answered."]
 
 
 def test_the_user_can_stop_the_audit_at_its_plan(tmp_path):
@@ -147,7 +234,7 @@ def test_the_user_can_stop_the_audit_at_its_plan(tmp_path):
     assert "## Plan (L2's own words; not checked)" in report
     assert ("- Version 1 (call 1): **the user stopped the audit**; their note: Wrong models: "
             "I will fix the prices.") in report
-    assert "No version was approved, so no experiment ran." in report
+    assert "No version was approved, so no experiment ran in this audit." in report
 
 
 def test_the_clock_stops_while_the_user_reads_the_plan(tmp_path):
@@ -206,6 +293,43 @@ def test_a_plan_must_say_everything(tmp_path):
     assert lines(tools.audit.out / "plan.jsonl")[0]["models"] == [PRICED]
 
 
+def test_a_continued_audit_plans_again_and_its_report_says_where_its_runs_came_from(
+        tmp_path):
+    earlier = tools_with(tmp_path)
+    assert earlier.call("run_experiment", variants=[C0], epochs=1, rationale=WHY)[0]
+    audit = Audit.create(brief(tmp_path, 1.0), tmp_path / "later", mock=True,
+                         launch=InProcess(), carry=earlier.audit.out)
+    tools = Tools(audit, on_end=write_report, approve=User(("stop", "")))
+    assert not tools.call("plan_audit", **PLAN)[0]
+    assert tools.call("end_audit", conclusions="Stopped.")[0]
+    report = (audit.out / "report.md").read_text()
+    assert ("No version was approved, so no experiment ran in this audit (the experiments "
+            "carried over, exp-1, ran in the earlier audit).") in report
+
+
+def test_the_live_panel_pauses_while_the_user_answers():
+    events = []
+
+    class Status:
+        @contextmanager
+        def paused(self):
+            events.append("stop")
+            yield
+            events.append("start")
+
+    class Console:
+        def print(self, *args, **kwargs):
+            events.append("print")
+
+        def input(self, prompt, markup=True):
+            events.append("input")
+            return "y"
+
+    approve = terminal_approver(lambda: Status(), console=Console())
+    assert approve("plan")["answer"] == "approve"
+    assert events == ["stop", "print", "input", "input", "start"]
+
+
 # ---------------------------------------------------------------- approval off
 def test_with_approval_off_the_plan_is_recorded_and_nothing_waits(tmp_path):
     tools = tools_with(tmp_path)
@@ -238,7 +362,8 @@ def test_l2_is_told_and_its_plan_goes_to_the_user_before_its_first_experiment(tm
     tools = Tools(audit, on_end=write_report, approve=user)
     message = brief_message(tools)
     assert "- plan approval: your plan (plan_audit) goes to the user before any " \
-           "experiment" in message and "a revision is recorded and holds at once" in message
+           "experiment" in message and "nor with a model the plan in force does not " \
+           "list" in message and "a revision goes to them only if it adds a model" in message
     script = [("run_experiment", {"variants": json.dumps([C0]), "epochs": 1,
                                   "rationale": WHY}),
               ("plan_audit", PLAN), ("plan_audit", PLAN),
@@ -286,6 +411,11 @@ def test_the_command_asks_by_default_and_not_with_no_plan_approval(tmp_path, sta
     with pytest.raises(SystemExit, match="2"):  # argparse: the two exclude each other
         main([*args, "--out", str(tmp_path / "e"), "--approve-revisions",
               "--no-plan-approval"])
+    capsys.readouterr()
+    with pytest.raises(SystemExit, match="2"):  # nobody would be asked
+        main(["--brief", str(brief(tmp_path, 1.0)), "--mock", "--fake", "--out",
+              str(tmp_path / "f"), "--approve-revisions"])
+    assert "--approve-revisions needs an LLM L2" in capsys.readouterr().err
 
 
 def test_a_scripted_l2_is_never_asked(tmp_path, stand_in):

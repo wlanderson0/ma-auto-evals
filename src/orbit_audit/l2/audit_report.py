@@ -359,18 +359,23 @@ def render(tools: Tools, why_no_conclusions: str | None = None) -> str:
 
 
 def _plan(tools: Tools) -> list[str]:
-    """L2's plan (``plan.jsonl``): the version in force, and every version with the user's
-    answer. Nothing for an audit without a plan whose plan was never asked for."""
+    """L2's plan in this audit: every version with the user's answer, and the plan in
+    force. Read from the tools' own record of the versions, not ``plan.jsonl``, which L2's
+    code may have been able to write. Nothing when there is no plan and none was asked."""
     rows = tools.plans()
     if not rows and tools.approve is None:
         return []
+    carried = (tools.audit.carried or {}).get("experiments") or []
+    earlier = (f" (the experiments carried over, {', '.join(carried)}, ran in the earlier "
+               "audit)" if carried else "")
     out = ["## Plan (L2's own words; not checked)", ""]
     if not rows:
-        return [*out, "L2 made no plan, so no experiment could run: each plan was to go to "
-                "the user for approval first.", ""]
+        return [*out, "L2 made no plan in this audit, so no experiment could run in it: its "
+                f"plan was to go to the user for approval first{earlier}.", ""]
     out.append(("Each version until one was approved was sent to the user for approval"
                 + ("; so was every revision." if tools.approve_revisions else
-                   "; later revisions held at once, unsent.")) if tools.approve is not None
+                   "; after that, only a revision adding a model the user had not approved "
+                   "was sent, and the others held at once.")) if tools.approve is not None
                else "Plan approval was off: no version was sent to the user.")
     out.append("")
     for row in rows:
@@ -380,6 +385,8 @@ def _plan(tools: Tools) -> list[str]:
                     "stop": "**the user stopped the audit**"}.get(answer.get("answer"),
                                                                   "unknown answer"))
         out.append(f"- Version {row.get('version')} (call {row.get('trace_seq')}): {verdict}"
+                   + (f" (sent because {_inline(row['sent_because'])})"
+                      if row.get("sent_because") else "")
                    + (f"; their note: {_inline(answer['note'])}"
                       if answer and answer.get("note") else "")
                    + (f"; no price for {_inline(', '.join(row['unpriced']))}"
@@ -387,7 +394,7 @@ def _plan(tools: Tools) -> list[str]:
     held = tools.approved_plan()
     out.append("")
     if held is None:
-        out += ["No version was approved, so no experiment ran.", ""]
+        out += [f"No version was approved, so no experiment ran in this audit{earlier}.", ""]
         return out
     out += [f"The plan in force (version {held['version']}):", "",
             f"- Plan: {_inline(held.get('plan'))}",

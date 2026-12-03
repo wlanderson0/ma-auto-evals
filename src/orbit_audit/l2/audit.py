@@ -846,6 +846,15 @@ def main(argv: Sequence[str] | None = None) -> None:
         load_dotenv(m1.REPO / ".env")  # OPENROUTER_API_KEY
         if not os.environ.get("OPENROUTER_API_KEY"):
             raise SystemExit(f"{what} need OPENROUTER_API_KEY (environment or .env)")
+    # An LLM L2's plan waits for the user's answer before any experiment, unless off.
+    asks = not args.fake and args.analysis_only is None and not args.no_plan_approval
+    if args.approve_revisions and not asks:
+        parser.error("--approve-revisions needs an LLM L2 that runs experiments (not --fake "
+                     "or --analysis-only): nobody else is asked to approve a plan")
+    if asks and not sys.stdin.isatty():  # before the sandbox is checked or anything is made
+        raise SystemExit("L2's plan is sent to you for approval in this terminal before any "
+                         "experiment, but there is no terminal to answer in: run the audit in "
+                         "one, or add --no-plan-approval")
     out = args.out or Path(f"logs/l2-audit/{time.strftime('%Y%m%d-%H%M%S')}"
                            + ("-analysis" if args.analysis_only else "")
                            + ("-continued" if args.carry else "")
@@ -896,12 +905,6 @@ def main(argv: Sequence[str] | None = None) -> None:
                     "allowed_changes" if planned.writes_scenarios else
                     f"{planned.scenarios_dir} holds written scenarios, which this audit "
                     "imports into its own process, outside the sandbox: not started"))
-        # An LLM L2's plan waits for the user's answer before any experiment, unless off.
-        asks = (not args.fake and args.analysis_only is None and not args.no_plan_approval)
-        if asks and not sys.stdin.isatty():  # before anything is made
-            raise SystemExit("L2's plan is sent to you for approval in this terminal before "
-                             "any experiment, but there is no terminal to answer in: run the "
-                             "audit in one, or add --no-plan-approval")
         if steering is not None and sandbox is not None:
             visible = [out / FIGURES, out / "experiments",
                        *([args.analysis_only] if args.analysis_only else []),

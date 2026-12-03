@@ -4,9 +4,10 @@ By default the audit command (``python -m orbit_audit.l2.audit``) sends an LLM L
 to the person running the audit, in the terminal: the live panel pauses, the plan is
 shown, and they approve it, ask L2 to revise it, or stop the audit, with an optional note
 for L2. L2 gets the answer and the note as ``plan_audit``'s result; no experiment runs until
-a plan is approved. Once one is approved, revisions hold at once unless
-``--approve-revisions`` is given. The answer is recorded with the plan (``plan.jsonl``).
-``--no-plan-approval`` turns approval off.
+a plan is approved, nor with a model the plan in force does not list. Once one is approved,
+a revision goes to the user only if it adds a model they have not approved (every revision
+does with ``--approve-revisions``); the others hold at once. The answer is recorded with
+the plan (``plan.jsonl``). ``--no-plan-approval`` turns approval off.
 """
 
 from __future__ import annotations

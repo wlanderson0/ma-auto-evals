@@ -97,21 +97,29 @@ uv run python -m orbit_audit.l2.audit --brief experiments/l2/briefs/<brief>.md -
 By default an LLM L2 sets out its plan (`plan_audit`) before its first experiment, and the
 plan comes to you in the terminal: the live panel pauses and shows it, with the budget.
 
-- The plan gives the experiments, every model that will run, the samples (variants and
-  epochs), the measures and how each is computed, where L2 departs from the brief or
-  from the work it reproduces (its code, models, sample sizes, metric definitions), and
-  L2's cost estimate. A model without a price is marked `NO PRICE`: this audit cannot run
-  it, so stop, add it to `PRICES` in `src/orbit_audit/l2/cost.py` and start again. An
-  estimate above what is available for experiments is marked too.
+- The plan gives the experiments, every model the agents will run on (the judge is fixed
+  and shown below them), the samples (variants and epochs), the measures and how each is
+  computed, where L2 departs from the brief or from the work it reproduces (its code,
+  models, sample sizes, metric definitions), and L2's cost estimate. A model without a
+  price is marked `NO PRICE`: this audit cannot run it, so stop, add it to `PRICES` in
+  `src/orbit_audit/l2/cost.py` and start again. An estimate above what is available for
+  experiments is marked too.
+- The plan binds the models: no experiment may run a model the approved plan does not
+  list, so L2 cannot quietly swap one model for another.
 - Answer `y` to approve it, `n` to have L2 revise it, or `s` to stop the audit (L2 then
   concludes with no experiment run), then give an optional note for L2 (e.g. "use the
   paper's code", "50 repeats, not 20"). With `n`, L2 revises the plan as your note asks
   and sends the new version. No experiment runs until you approve one.
 - The audit's clock stops while it waits for you, so the time limit is not spent
   reading the plan; the budget is not touched either.
-- Once you approve a plan, L2's later revisions are recorded and hold at once, so a
-  running audit never waits on you after its start. `--approve-revisions` sends every
-  revision to you too (an unapproved revision leaves the approved plan in force).
+- Once you approve a plan, L2's later revisions hold at once, except one that adds a
+  model you have not approved: that one comes to you first (marked `<- new`), so a
+  running audit waits on you after its start only for a new model. `--approve-revisions`
+  sends every revision (an unapproved revision leaves the approved plan in force).
+- A Ctrl-C at the prompt still needs an answer to get past the prompt, but the audit
+  then stops whatever you answer (a second Ctrl-C stops at once).
+- In a steered audit, the mailbox is not read while the plan waits in the terminal; the
+  audit says so in its outbox first. Answer in the terminal.
 - `--no-plan-approval` sends nothing: experiments run without waiting, and L2's plan, if
   it makes one, is only recorded. Use it for an audit with no one at the terminal: without
   a terminal to answer in, the audit refuses to start unless it is given. A scripted L2

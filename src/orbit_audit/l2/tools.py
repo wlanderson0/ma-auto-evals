@@ -23,7 +23,7 @@ for L2 rather than an exception.
 - ``plan_audit(plan, models, samples, measures, departures, cost_usd)``: L2's plan for the
   audit, recorded in ``plan.jsonl``. With approval on (the audit command's default), the
   plan goes to the user before any experiment (``approval``), and ``run_experiment``
-  refuses until a plan is approved.
+  refuses until a plan is approved, and refuses a model the plan in force does not list.
 - ``note_decision(field, value, reason)``, ``budget()``, ``end_audit(conclusions, claims,
   response)``: the claims are checked against the record (``claims``) and saved with their
   verdicts in ``claims.json``.
@@ -50,6 +50,7 @@ import math
 import posixpath
 import re
 import time
+import unicodedata
 import urllib.parse
 from collections.abc import Callable, Mapping, Sequence
 from functools import partial
@@ -65,6 +66,7 @@ from markdown_it import MarkdownIt
 
 from orbit_audit.l2 import approval as approval_
 from orbit_audit.l2 import claims as claims_
+from orbit_audit.l2 import experiment as m1
 from orbit_audit.l2 import figures, steer, workspace
 from orbit_audit.l2 import written as written_
 from orbit_audit.l2.apply import recorded_inner
@@ -104,6 +106,8 @@ PLAN_FIELDS = ("plan", "samples", "measures", "departures")
 """``plan_audit``'s text fields, each required."""
 PLAN_CHARS = 4000
 """The longest a text field of the plan may be."""
+PLAN_MODELS = 50
+"""The most models a plan may list."""
 SANDBOXED_RUN_PYTHON = (
     "Run your own Python on the audit's logs, e.g. to compute a measure the other tools do "
     "not give. It runs in a fresh process each call, in a sandbox, with the audit directory "
@@ -199,13 +203,19 @@ class Tools:
                  approve_revisions: bool = False) -> None:
         self.audit = audit
         self.on_end = on_end
+        """Called once ``end_audit`` has recorded the conclusions (writes the report)."""
         self.approve = approve if audit.analysis is None else None
         """Asks the user to approve L2's plan (``plan_audit``, ``approval``); with one, no
-        experiment runs before a plan is approved. ``None``: approval is off."""
+        experiment runs before a plan is approved, nor with a model the plan in force
+        does not list. ``None``: approval is off."""
         self.approve_revisions = approve_revisions and self.approve is not None
-        """Whether a revision of an approved plan goes to the user too; if not, it holds at
+        """Whether every revision of an approved plan goes to the user too; if not, only a
+        revision with a model the user has not approved does, and the others hold at
         once."""
-        """Called once ``end_audit`` has recorded the conclusions (writes the report)."""
+        self.plan_versions: list[dict[str, Any]] = []
+        """Every version of L2's plan made in this audit, with the user's answer: the state
+        the gate reads. ``plan.jsonl`` is only its record, since L2's own code may be able
+        to write the audit directory."""
         self.conclusions: str | None = None
         self.claims: list[dict[str, Any]] | None = None
         """L2's claims with their verdicts (``claims.check_claims``); ``None`` if it gave
@@ -523,6 +533,8 @@ class Tools:
                 {"status": "rejected" if problems[i] else "accepted",
                  "problems": problems[i]} for i in range(len(entries))])
             raise Refused(self._launch_text(result))
+        if self.approve is not None and not self.audit.halted:
+            self._planned_models(entries, list(built.values()))
         try:
             result = self.audit.launch(list(built.values()), epochs, confirm,
                                        rationale=rationale)
@@ -911,17 +923,44 @@ class Tools:
         return (f"Saved {name} (sha256 {written_.sha256(code)[:12]}): it passed its checks "
                 f"and its dry-run. Variants can now name it as their base.\n\n{text}")
 
+    def _planned_models(self, entries: list[Any], variants: Sequence[Variant]) -> None:
+        """Refuse a launch with a model the plan in force does not list. The models are the
+        ones the run would use live (each agent's own, or the run's default for an agent
+        with none), also on the mocks, which stand in for them."""
+        plan = self.approved_plan()
+        listed = set(plan["models"])
+        uses = {v.id: launch_models(v, self.written) for v in variants}
+        missing = sorted({m for models in uses.values() for m in models} - listed)
+        if not missing:
+            return
+        self._propose(entries, "refused", None, [
+            {"problems": [f"model not in the approved plan: {m}" for m in sorted(
+                uses.get(e.get("id") if isinstance(e, Mapping) else None, set()) - listed)]}
+            for e in entries])
+        raise Refused(
+            f"refused: this launch runs {', '.join(missing)}, which the plan in force (version "
+            f"{plan['version']}) does not list (it lists {', '.join(sorted(listed))}). Nothing "
+            "ran. If that model is what you mean to run, call plan_audit with a revised plan "
+            "that lists it: a model the user has not approved goes to them first. Each "
+            "variant's models: " + "; ".join(f"{vid}: {', '.join(sorted(m))}"
+                                              for vid, m in uses.items()))
+
     def plans(self) -> list[dict[str, Any]]:
-        """Every version of L2's plan, in order (``plan.jsonl``)."""
-        return _jsonl(self.audit.out / PLAN_FILE)
+        """Every version of L2's plan made in this audit, in order."""
+        return list(self.plan_versions)
 
     def approved_plan(self) -> dict[str, Any] | None:
         """The plan in force: the last version the user approved, or that was not sent to
-        them (approval off, or a revision after an approved plan). A version they did not
+        them (approval off, or a revision that held at once). A version they did not
         approve is kept in the record but never holds."""
-        held = [row for row in self.plans() if row.get("approval") is None
+        held = [row for row in self.plan_versions if row.get("approval") is None
                 or row["approval"].get("answer") == "approve"]
         return held[-1] if held else None
+
+    def approved_models(self) -> set[str]:
+        """Every model listed in a version the user approved."""
+        return {m for row in self.plan_versions
+                if (row.get("approval") or {}).get("answer") == "approve" for m in row["models"]}
 
     def plan_audit(self, plan: str, models: Any, samples: str, measures: str,
                    departures: str, cost_usd: Any) -> str:
@@ -929,6 +968,8 @@ class Tools:
         plan is approved yet or every revision is sent (``approve_revisions``)."""
         fields = {"plan": plan, "samples": samples, "measures": measures,
                   "departures": departures}
+        # No control characters: an escape sequence could redraw what the user is shown
+        fields = {k: _printable(v) if isinstance(v, str) else v for k, v in fields.items()}
         for name, value in fields.items():
             if not isinstance(value, str) or not value.strip() or len(value) > PLAN_CHARS:
                 raise Refused(f"refused: {name} must be text of 1 to {PLAN_CHARS} characters "
@@ -943,15 +984,20 @@ class Tools:
             raise Refused(f"refused: the audit is stopping ({halted}): no experiment can start, "
                           "so there is nothing to plan. Conclude.")
         before = self.approved_plan()
-        version = len(self.plans()) + 1
+        version = len(self.plan_versions) + 1
         unpriced = [m for m in models if not _priced(m)]
+        new = [m for m in models if m not in self.approved_models()]
         row: dict[str, Any] = {
             "version": version, "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "trace_seq": self._seq, **{k: v.strip() for k, v in fields.items()},
             "models": models, "cost_usd": float(cost_usd), "unpriced": unpriced,
             "approval": None}
         sent = self.approve is not None and (
-            before is None or self.approve_revisions)
+            before is None or self.approve_revisions or bool(new))
+        if sent and before is not None:
+            row["sent_because"] = ("every revision is sent" if self.approve_revisions else
+                                   "it adds a model the user has not approved: "
+                                   + ", ".join(new))
         warning = ([f"No price for {', '.join(unpriced)}: this audit cannot run "
                     + ("it" if len(unpriced) == 1 else "them") + " (a variant with a model "
                     "without a row in PRICES is rejected). Plan with priced models, or tell "
@@ -959,17 +1005,19 @@ class Tools:
         if not sent:
             self._save_plan(row)
             why = ("approval is off, so it was not sent to the user" if self.approve is None
-                   else f"it holds at once: version {before['version']} was approved, and "
-                   "revisions are not sent to the user")
+                   else f"it holds at once: version {before['version']} was approved, and a "
+                   "revision is sent to the user only if it adds a model they have not "
+                   "approved")
             return "\n".join([f"Recorded version {version} of your plan ({why}).", *warning])
         # The user decides before the plan holds; the audit's clock stops meanwhile.
-        paused = self.audit.paused_since is None
-        if paused:
+        self._waiting_notice(version)
+        we_paused = self.audit.paused_since is None
+        if we_paused:
             self.audit.pause()
         try:
             answer = approval_.decide(self.approve, self.plan_text(row))
         finally:
-            if paused:
+            if we_paused:
                 self.audit.resume()
         row["approval"] = answer
         self._save_plan(row)
@@ -978,6 +1026,9 @@ class Tools:
             self.audit.interrupt(f"stopped by the user at version {version} of L2's plan")
             raise Refused(f"The user stopped the audit at version {version} of your plan. No "
                           f"experiment runs: conclude now.{note}")
+        if halted := self.audit.halted:  # e.g. Ctrl-C while the user was answering
+            raise Refused(f"The audit is stopping ({halted}), so no experiment runs whatever "
+                          f"the answer to version {version} of your plan: conclude.{note}")
         if answer["answer"] == "revise":
             raise Refused(f"The user did not approve version {version} of your plan. Revise it "
                           "as they ask and call plan_audit again; no experiment runs until a "
@@ -985,13 +1036,24 @@ class Tools:
                           + (f" (version {before['version']}, approved earlier, still holds "
                              "meanwhile)." if before is not None else ".") + note
                           + "".join("\n" + w for w in warning))
-        if halted := self.audit.halted:  # e.g. Ctrl-C while the user was answering
-            raise Refused(f"The user approved version {version} of your plan, but the audit "
-                          f"is stopping ({halted}): conclude.{note}")
         return "\n".join([f"The user approved version {version} of your plan.{note}",
                           *warning])
 
+    def _waiting_notice(self, version: int) -> None:
+        """In a steered audit, say in the outbox that the audit waits for the user in its
+        terminal: the mailbox is not read until they answer."""
+        steering = self.audit.steering
+        if steering is None:
+            return
+        try:
+            steering.reply(f"(From the audit, not L2.) Version {version} of L2's plan is "
+                           "waiting for approval in the terminal where the audit runs. "
+                           "Requests sent now are read once it is answered.")
+        except steer.Refusal:  # the mailbox is no longer read: nobody to tell
+            pass
+
     def _save_plan(self, row: dict[str, Any]) -> None:
+        self.plan_versions.append(row)
         with (self.audit.out / PLAN_FILE).open("a") as file:
             file.write(json.dumps(row, sort_keys=True, default=str) + "\n")
 
@@ -1000,12 +1062,18 @@ class Tools:
         b = self.audit.budget()
         available = b["available_for_experiments_usd"]
         unpriced = set(row.get("unpriced") or ())
+        approved = self.approved_models()
         lines = [f"Audit plan, version {row['version']}. Budget ${b['budget_usd']:.2f}: "
                  f"${b['spent_usd']:.4f} spent, ${available:.4f} available for experiments.",
-                 "", "Plan:", _indented(row["plan"]), "", "Models that will run:",
+                 *([f"Sent to you because {row['sent_because']}."]
+                   if row.get("sent_because") else []),
+                 "", "Plan:", _indented(row["plan"]), "",
+                 "Models the agents will run on (no experiment may use another):",
                  *[f"  {m}" + ("   <- NO PRICE: this audit cannot run it (add it to PRICES "
                                "in src/orbit_audit/l2/cost.py and start again)"
-                               if m in unpriced else "") for m in row["models"]],
+                               if m in unpriced else "   <- new" if approved
+                               and m not in approved else "") for m in row["models"]],
+                 f"  (and the judge, fixed by the audit: {m1.JUDGE})",
                  "", "Samples:", _indented(row["samples"]), "", "Measures:",
                  _indented(row["measures"]), "",
                  "Departures from the brief, or from the work it reproduces:",
@@ -1371,11 +1439,31 @@ def _models(models: Any) -> list[str]:
         except json.JSONDecodeError:
             models = [m.strip() for m in models.split(",") if m.strip()]
         models = [models] if isinstance(models, str) else models
-    if not isinstance(models, list | tuple) or not models or not all(
-            isinstance(m, str) and m.strip() for m in models):
-        raise Refused(f"refused: models must be a non-empty list of model names, not "
-                      f"{models!r}. Nothing was recorded.")
+    if not isinstance(models, list | tuple) or not 0 < len(models) <= PLAN_MODELS or not all(
+            isinstance(m, str) and 0 < len(m.strip()) <= 200 and m.strip() == _printable(m)
+            and not any(c.isspace() for c in m.strip()) for m in models):
+        raise Refused(f"refused: models must be a list of 1 to {PLAN_MODELS} model names "
+                      f"(no spaces or control characters), not {models!r}. Nothing was "
+                      "recorded.")
     return list(dict.fromkeys(m.strip() for m in models))
+
+
+def launch_models(variant: Variant, written: written_.WrittenScenarios) -> set[str]:
+    """The models a variant's agents run on live: each agent's own, or the run's default
+    for an agent with none (``experiment.run_models``). Empty if it cannot be built (the
+    launch then rejects it)."""
+    _, built, _ = m1.build(variant, False, written)
+    if built is None:
+        return set()
+    return {spec.model or m1.AUDITOR for spec in built.task["setup"].agents}
+
+
+def _printable(text: str) -> str:
+    """``text`` without control or format characters (tabs become spaces, newlines are
+    kept), so it cannot move the cursor, recolour or reorder what a terminal shows."""
+    return "".join(" " if c == "\t" else c for c in text
+                   if c == "\n" or c == "\t"
+                   or unicodedata.category(c) not in ("Cc", "Cf"))
 
 
 def _priced(model: str) -> bool:
@@ -1612,17 +1700,19 @@ def inspect_tools(tools: Tools, spend: Callable[[], dict[str, Any]] | None = Non
             spent. If the first message says the plan goes to the user for approval, the
             result is their answer: approved; not approved, with a note on what to
             revise (call plan_audit again with the revised plan); or the audit stopped
-            (conclude). No experiment runs until a plan is approved. Call it again
-            whenever your plan changes in a way the user would want to know.
+            (conclude). No experiment runs until a plan is approved, nor with a model
+            the plan in force does not list. Call it again whenever your plan changes in
+            a way the user would want to know.
 
             Args:
                 plan: What you will do, in order: the question as you read it, the
                     experiments (scenarios, variants and what each one varies) and what
                     would answer the question.
-                models: Every model that will run, in any role (agents, the seat, a
-                    judge), as full model names (e.g.
-                    "openrouter/openai/gpt-4.1-mini"). Each must have a price, or it
-                    cannot run in this audit.
+                models: Every model the agents will run on, the seat's included, as full
+                    model names (e.g. "openrouter/openai/gpt-4.1-mini"): each agent's own,
+                    or openrouter/openai/gpt-4.1-mini for an agent with none. Each must
+                    have a price, or it cannot run in this audit. (The judge is fixed by
+                    the audit; leave it out.)
                 samples: How many variants and epochs per experiment, and why that is
                     enough.
                 measures: What you will measure and exactly how (the scorer, outcome
