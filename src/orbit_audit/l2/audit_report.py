@@ -29,6 +29,7 @@ from orbit_audit.l2.tools import Tools, _ids, _jsonl, post_ref
 
 RECORD = {
     "brief.md": "the brief as given",
+    "plan.jsonl": "every version of L2's plan, with the user's answer when it was sent",
     "decisions.jsonl": "L2's choices on what the brief left open, with reasons",
     "proposed.jsonl": "every variant L2 proposed, rejected ones too (with the trace seq)",
     "launches.jsonl": "every launch L2 asked for, with its rationale, and what came of it",
@@ -196,6 +197,7 @@ def render(tools: Tools, why_no_conclusions: str | None = None) -> str:
         out.append(f"None: {why_no_conclusions or 'L2 never called end_audit'}.")
     out.append("")
     out += _review(tools)
+    out += _plan(tools)
 
     decisions = _jsonl(audit.out / "decisions.jsonl")
     out += ["## Decisions on what the brief left open", ""]
@@ -354,6 +356,47 @@ def render(tools: Tools, why_no_conclusions: str | None = None) -> str:
     out += [f"- `{name}`: {what}" for name, what in RECORD.items()
             if (audit.out / name.rstrip("/")).exists() or name in ("trace.jsonl", "report.md")]
     return "\n".join(out) + "\n"
+
+
+def _plan(tools: Tools) -> list[str]:
+    """L2's plan (``plan.jsonl``): the version in force, and every version with the user's
+    answer. Nothing for an audit without a plan whose plan was never asked for."""
+    rows = tools.plans()
+    if not rows and tools.approve is None:
+        return []
+    out = ["## Plan (L2's own words; not checked)", ""]
+    if not rows:
+        return [*out, "L2 made no plan, so no experiment could run: each plan was to go to "
+                "the user for approval first.", ""]
+    out.append(("Each version until one was approved was sent to the user for approval"
+                + ("; so was every revision." if tools.approve_revisions else
+                   "; later revisions held at once, unsent.")) if tools.approve is not None
+               else "Plan approval was off: no version was sent to the user.")
+    out.append("")
+    for row in rows:
+        answer = row.get("approval")
+        verdict = ("not sent" if answer is None else
+                   {"approve": "approved", "revise": "**not approved**: L2 was asked to revise",
+                    "stop": "**the user stopped the audit**"}.get(answer.get("answer"),
+                                                                  "unknown answer"))
+        out.append(f"- Version {row.get('version')} (call {row.get('trace_seq')}): {verdict}"
+                   + (f"; their note: {_inline(answer['note'])}"
+                      if answer and answer.get("note") else "")
+                   + (f"; no price for {_inline(', '.join(row['unpriced']))}"
+                      if row.get("unpriced") else ""))
+    held = tools.approved_plan()
+    out.append("")
+    if held is None:
+        out += ["No version was approved, so no experiment ran.", ""]
+        return out
+    out += [f"The plan in force (version {held['version']}):", "",
+            f"- Plan: {_inline(held.get('plan'))}",
+            f"- Models: {_inline(', '.join(held.get('models') or []))}",
+            f"- Samples: {_inline(held.get('samples'))}",
+            f"- Measures: {_inline(held.get('measures'))}",
+            f"- Departures: {_inline(held.get('departures'))}",
+            f"- Estimated cost: ${float(held.get('cost_usd') or 0):.2f}", ""]
+    return out
 
 
 def _steering(tools: Tools) -> list[str]:

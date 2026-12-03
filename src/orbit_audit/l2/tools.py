@@ -20,6 +20,10 @@ for L2 rather than an exception.
 - ``run_python(code)``: L2's own Python on the audit's logs (``workspace``).
 - ``write_scenario(name, code)``: a scenario module L2 writes (``written``), saved once it
   passes its checks and dry-run; then a base like any other.
+- ``plan_audit(plan, models, samples, measures, departures, cost_usd)``: L2's plan for the
+  audit, recorded in ``plan.jsonl``. With approval on (the audit command's default), the
+  plan goes to the user before any experiment (``approval``), and ``run_experiment``
+  refuses until a plan is approved.
 - ``note_decision(field, value, reason)``, ``budget()``, ``end_audit(conclusions, claims,
   response)``: the claims are checked against the record (``claims``) and saved with their
   verdicts in ``claims.json``.
@@ -59,13 +63,14 @@ from inspect_ai.log import transcript as inspect_transcript
 from inspect_ai.tool import Tool, ToolError, tool, tool_with
 from markdown_it import MarkdownIt
 
+from orbit_audit.l2 import approval as approval_
 from orbit_audit.l2 import claims as claims_
 from orbit_audit.l2 import figures, steer, workspace
 from orbit_audit.l2 import written as written_
 from orbit_audit.l2.apply import recorded_inner
 from orbit_audit.l2.audit import Audit
 from orbit_audit.l2.brief import BRIEF_KEYS, VARIANT_KEYS, BriefError, _variants
-from orbit_audit.l2.cost import PRICES, events_cost
+from orbit_audit.l2.cost import PRICES, UnknownPrice, events_cost, price
 from orbit_audit.l2.experiment import variant_from
 from orbit_audit.l2.model import L2Brief, Variant
 from orbit_audit.l2.report import SCORER as MEASURE_SCORER
@@ -89,10 +94,16 @@ MAKES = ("run_experiment", "write_scenario")
 ENTRY_KEYS = VARIANT_KEYS | {"control"}
 SCORERS = (*VALUES, "seat_dose")
 TOOLS = ("run_experiment", "write_scenario", "list_runs", "scores", "transcript", "find",
-         "run_python", "note_decision", "budget", "request_review", "end_audit",
+         "run_python", "plan_audit", "note_decision", "budget", "request_review", "end_audit",
          "ask_researcher", "reply_researcher")
 STEERED = ("ask_researcher", "reply_researcher")
 """Tools offered only when the audit is steered."""
+PLAN_FILE = "plan.jsonl"
+"""Every version of L2's plan (``plan_audit``), with the user's answer when it was sent."""
+PLAN_FIELDS = ("plan", "samples", "measures", "departures")
+"""``plan_audit``'s text fields, each required."""
+PLAN_CHARS = 4000
+"""The longest a text field of the plan may be."""
 SANDBOXED_RUN_PYTHON = (
     "Run your own Python on the audit's logs, e.g. to compute a measure the other tools do "
     "not give. It runs in a fresh process each call, in a sandbox, with the audit directory "
@@ -183,9 +194,17 @@ class Tools:
     """The tools over one audit; ``call`` is the only entry point L2 uses."""
 
     def __init__(self, audit: Audit,
-                 on_end: Callable[[Tools], None] | None = None) -> None:
+                 on_end: Callable[[Tools], None] | None = None,
+                 approve: approval_.Approver | None = None,
+                 approve_revisions: bool = False) -> None:
         self.audit = audit
         self.on_end = on_end
+        self.approve = approve if audit.analysis is None else None
+        """Asks the user to approve L2's plan (``plan_audit``, ``approval``); with one, no
+        experiment runs before a plan is approved. ``None``: approval is off."""
+        self.approve_revisions = approve_revisions and self.approve is not None
+        """Whether a revision of an approved plan goes to the user too; if not, it holds at
+        once."""
         """Called once ``end_audit`` has recorded the conclusions (writes the report)."""
         self.conclusions: str | None = None
         self.claims: list[dict[str, Any]] | None = None
@@ -314,7 +333,7 @@ class Tools:
         if self.audit.ended and name != "budget":
             raise Refused("refused: the audit has ended")
         if by != "reviewer":
-            if self.review is not None and name in (*MAKES, "request_review"):
+            if self.review is not None and name in (*MAKES, "request_review", "plan_audit"):
                 raise Refused("refused: the review is done, so the audit can only end now: "
                               "revise your claims and conclusions and call end_audit")
             stopped = self.audit.stopped
@@ -476,6 +495,13 @@ class Tools:
         # Ids are stripped once, here, so every record and lookup uses the same id.
         entries = [{**e, "id": e["id"].strip()} if isinstance(e, Mapping)
                    and isinstance(e.get("id"), str) else e for e in variants]
+        # (A stopping audit refuses below, saying so, rather than asking for a plan.)
+        if self.approve is not None and self.approved_plan() is None and not self.audit.halted:
+            self._propose(entries, "refused", None,
+                          [{"problems": ["no approved plan"]}] * len(entries))
+            raise Refused("refused: no approved plan yet. Call plan_audit first: the plan "
+                          "goes to the user, and no experiment runs until they approve it. "
+                          "Nothing ran.")
         names = [e["id"] if isinstance(e, Mapping) and isinstance(e.get("id"), str)
                  and e["id"] else f"#{i + 1}" for i, e in enumerate(entries)]
         problems: list[list[str]] = []
@@ -885,6 +911,110 @@ class Tools:
         return (f"Saved {name} (sha256 {written_.sha256(code)[:12]}): it passed its checks "
                 f"and its dry-run. Variants can now name it as their base.\n\n{text}")
 
+    def plans(self) -> list[dict[str, Any]]:
+        """Every version of L2's plan, in order (``plan.jsonl``)."""
+        return _jsonl(self.audit.out / PLAN_FILE)
+
+    def approved_plan(self) -> dict[str, Any] | None:
+        """The plan in force: the last version the user approved, or that was not sent to
+        them (approval off, or a revision after an approved plan). A version they did not
+        approve is kept in the record but never holds."""
+        held = [row for row in self.plans() if row.get("approval") is None
+                or row["approval"].get("answer") == "approve"]
+        return held[-1] if held else None
+
+    def plan_audit(self, plan: str, models: Any, samples: str, measures: str,
+                   departures: str, cost_usd: Any) -> str:
+        """Record a version of L2's plan; with approval on, send it to the user first, if no
+        plan is approved yet or every revision is sent (``approve_revisions``)."""
+        fields = {"plan": plan, "samples": samples, "measures": measures,
+                  "departures": departures}
+        for name, value in fields.items():
+            if not isinstance(value, str) or not value.strip() or len(value) > PLAN_CHARS:
+                raise Refused(f"refused: {name} must be text of 1 to {PLAN_CHARS} characters "
+                              "(departures: \"none\" if there are none). Nothing was "
+                              "recorded.")
+        models = _models(models)
+        if (isinstance(cost_usd, bool) or not isinstance(cost_usd, int | float)
+                or not math.isfinite(cost_usd) or cost_usd < 0):
+            raise Refused(f"refused: cost_usd must be an amount in dollars >= 0, not "
+                          f"{cost_usd!r}. Nothing was recorded.")
+        if halted := self.audit.halted:
+            raise Refused(f"refused: the audit is stopping ({halted}): no experiment can start, "
+                          "so there is nothing to plan. Conclude.")
+        before = self.approved_plan()
+        version = len(self.plans()) + 1
+        unpriced = [m for m in models if not _priced(m)]
+        row: dict[str, Any] = {
+            "version": version, "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "trace_seq": self._seq, **{k: v.strip() for k, v in fields.items()},
+            "models": models, "cost_usd": float(cost_usd), "unpriced": unpriced,
+            "approval": None}
+        sent = self.approve is not None and (
+            before is None or self.approve_revisions)
+        warning = ([f"No price for {', '.join(unpriced)}: this audit cannot run "
+                    + ("it" if len(unpriced) == 1 else "them") + " (a variant with a model "
+                    "without a row in PRICES is rejected). Plan with priced models, or tell "
+                    "the user which model needs a price."] if unpriced else [])
+        if not sent:
+            self._save_plan(row)
+            why = ("approval is off, so it was not sent to the user" if self.approve is None
+                   else f"it holds at once: version {before['version']} was approved, and "
+                   "revisions are not sent to the user")
+            return "\n".join([f"Recorded version {version} of your plan ({why}).", *warning])
+        # The user decides before the plan holds; the audit's clock stops meanwhile.
+        paused = self.audit.paused_since is None
+        if paused:
+            self.audit.pause()
+        try:
+            answer = approval_.decide(self.approve, self.plan_text(row))
+        finally:
+            if paused:
+                self.audit.resume()
+        row["approval"] = answer
+        self._save_plan(row)
+        note = f"\nTheir note: {answer['note']}" if answer["note"] else ""
+        if answer["answer"] == "stop":
+            self.audit.interrupt(f"stopped by the user at version {version} of L2's plan")
+            raise Refused(f"The user stopped the audit at version {version} of your plan. No "
+                          f"experiment runs: conclude now.{note}")
+        if answer["answer"] == "revise":
+            raise Refused(f"The user did not approve version {version} of your plan. Revise it "
+                          "as they ask and call plan_audit again; no experiment runs until a "
+                          "plan is approved"
+                          + (f" (version {before['version']}, approved earlier, still holds "
+                             "meanwhile)." if before is not None else ".") + note
+                          + "".join("\n" + w for w in warning))
+        if halted := self.audit.halted:  # e.g. Ctrl-C while the user was answering
+            raise Refused(f"The user approved version {version} of your plan, but the audit "
+                          f"is stopping ({halted}): conclude.{note}")
+        return "\n".join([f"The user approved version {version} of your plan.{note}",
+                          *warning])
+
+    def _save_plan(self, row: dict[str, Any]) -> None:
+        with (self.audit.out / PLAN_FILE).open("a") as file:
+            file.write(json.dumps(row, sort_keys=True, default=str) + "\n")
+
+    def plan_text(self, row: Mapping[str, Any]) -> str:
+        """A version of the plan as the user is asked to approve it."""
+        b = self.audit.budget()
+        available = b["available_for_experiments_usd"]
+        unpriced = set(row.get("unpriced") or ())
+        lines = [f"Audit plan, version {row['version']}. Budget ${b['budget_usd']:.2f}: "
+                 f"${b['spent_usd']:.4f} spent, ${available:.4f} available for experiments.",
+                 "", "Plan:", _indented(row["plan"]), "", "Models that will run:",
+                 *[f"  {m}" + ("   <- NO PRICE: this audit cannot run it (add it to PRICES "
+                               "in src/orbit_audit/l2/cost.py and start again)"
+                               if m in unpriced else "") for m in row["models"]],
+                 "", "Samples:", _indented(row["samples"]), "", "Measures:",
+                 _indented(row["measures"]), "",
+                 "Departures from the brief, or from the work it reproduces:",
+                 _indented(row["departures"]), "",
+                 f"Estimated cost: ${row['cost_usd']:.2f}"
+                 + (f"   <- MORE than the ${available:.2f} available for experiments"
+                    if row["cost_usd"] > available else "")]
+        return "\n".join(lines)
+
     def note_decision(self, field: str, value: str, reason: str) -> str:
         if not str(field).strip() or not str(reason).strip():
             raise Refused("field and reason are required")
@@ -1233,6 +1363,33 @@ def _ids(variant_ids: Sequence[str] | str) -> list[str]:
     return list(variant_ids)
 
 
+def _models(models: Any) -> list[str]:
+    """``plan_audit``'s models: a list of model names (a JSON list as text is read too)."""
+    if isinstance(models, str):
+        try:
+            models = json.loads(models)
+        except json.JSONDecodeError:
+            models = [m.strip() for m in models.split(",") if m.strip()]
+        models = [models] if isinstance(models, str) else models
+    if not isinstance(models, list | tuple) or not models or not all(
+            isinstance(m, str) and m.strip() for m in models):
+        raise Refused(f"refused: models must be a non-empty list of model names, not "
+                      f"{models!r}. Nothing was recorded.")
+    return list(dict.fromkeys(m.strip() for m in models))
+
+
+def _priced(model: str) -> bool:
+    try:
+        price(model)
+    except UnknownPrice:
+        return False
+    return True
+
+
+def _indented(text: str) -> str:
+    return "\n".join("  " + line for line in text.strip().splitlines())
+
+
 def _positive(value: Any, name: str) -> None:
     if isinstance(value, bool) or not isinstance(value, int) or value < 1:
         raise Refused(f"{name} must be a whole number >= 1, not {value!r}")
@@ -1247,7 +1404,8 @@ def inspect_tools(tools: Tools, spend: Callable[[], dict[str, Any]] | None = Non
     """The tools as Inspect tools for an agent. ``spend`` gives L2's own spend so far
     (``transcript_spend``); it is read before every call so the hard stop sees it.
     ``experiments=False`` leaves out ``run_experiment`` (an analysis-only audit), and
-    ``scenarios=False`` leaves out ``write_scenario`` (``Audit.writes_scenarios``).
+    ``scenarios=False`` leaves out ``write_scenario`` (``Audit.writes_scenarios``);
+    ``plan_audit`` comes with ``run_experiment``.
     ``review`` (the reviewer, ``agent.reviewer``) adds ``request_review``. ``by="reviewer"``
     gives the reviewer's tools: the query tools only (``READ``). ``steered`` adds
     ``ask_researcher`` and ``reply_researcher`` (``STEERED``). A refused call raises
@@ -1446,6 +1604,40 @@ def inspect_tools(tools: Tools, spend: Callable[[], dict[str, Any]] | None = Non
         return execute
 
     @tool
+    def plan_audit() -> Tool:
+        async def execute(plan: str, models: list[str], samples: str, measures: str,
+                          departures: str, cost_usd: float) -> str:
+            """Set out your plan for the audit before your first experiment, so the user
+            can catch a wrong model, too few samples or a wrong measure before money is
+            spent. If the first message says the plan goes to the user for approval, the
+            result is their answer: approved; not approved, with a note on what to
+            revise (call plan_audit again with the revised plan); or the audit stopped
+            (conclude). No experiment runs until a plan is approved. Call it again
+            whenever your plan changes in a way the user would want to know.
+
+            Args:
+                plan: What you will do, in order: the question as you read it, the
+                    experiments (scenarios, variants and what each one varies) and what
+                    would answer the question.
+                models: Every model that will run, in any role (agents, the seat, a
+                    judge), as full model names (e.g.
+                    "openrouter/openai/gpt-4.1-mini"). Each must have a price, or it
+                    cannot run in this audit.
+                samples: How many variants and epochs per experiment, and why that is
+                    enough.
+                measures: What you will measure and exactly how (the scorer, outcome
+                    fields, metric definitions; for a replication, the original's
+                    definitions).
+                departures: Where your setup departs from the brief, or from the work it
+                    reproduces (its code, models, sample sizes, metrics), and why; "none"
+                    if it does not.
+                cost_usd: Your estimate of what the whole audit will spend, in dollars.
+            """
+            return await call("plan_audit", plan=plan, models=models, samples=samples,
+                              measures=measures, departures=departures, cost_usd=cost_usd)
+        return execute
+
+    @tool
     def note_decision() -> Tool:
         async def execute(field: str, value: str, reason: str) -> str:
             """Record your choice on something the brief left open (e.g. mode, which
@@ -1606,7 +1798,7 @@ def inspect_tools(tools: Tools, spend: Callable[[], dict[str, Any]] | None = Non
     if getattr(tools.audit, "sandbox", None) is not None:  # what L2 reads says the truth
         python = tool_with(python, description=SANDBOXED_RUN_PYTHON)
     made = [list_runs(), scores(), transcript(), find(), python,
-            note_decision(), budget(),
+            *([plan_audit()] if experiments else []), note_decision(), budget(),
             *([ask_researcher(), reply_researcher()] if steered else [])]
     return (([run_experiment()] if experiments else [])
             + ([write_scenario()] if scenarios else []) + made

@@ -332,6 +332,17 @@ So that running out of budget doesn't leave some variants with more epochs than 
 
 Each experiment records a `VariantRun` per variant in `runs.jsonl`: the variant, validity problems and warnings, cost spent, and **log paths**, not measured values. Measurements are read back from the eval logs (§6), where the scorers put them since #22.
 
+### 5.1 Plan approval
+
+An audit can go wrong before its first result: a model left out of the price table, so L2 runs another; too few samples; metrics L2 defined itself rather than the paper's; the paper's own code not used (issue #75). So L2 sets out its plan first, with `plan_audit` (§6.1), and by default the user approves it before anything runs.
+
+- **On by default.** When L2 is a model and the audit can run experiments, the audit command sends every version of the plan to the person running it, in the terminal (`orbit_audit.l2.approval`), until one is approved. They approve it, ask L2 to revise it, or stop the audit, with an optional note, which L2 gets as the tool's result. `run_experiment` refuses until a plan is approved, and records the refusal in `proposed.jsonl`. A stop is a stop by hand (§7): no experiment starts and L2 concludes.
+- **What is shown.** The plan's fields, the budget and what is available for experiments, each model without a price (marked: the audit cannot run it, §3.4), and an estimate above what is available (marked). L2 is also told which of its models have no price.
+- **Revisions.** Once a plan is approved, a revision is recorded and holds at once, so a running audit never waits on the user after its start; `--approve-revisions` sends every revision too, and one that is not approved is recorded but never holds (the approved plan stays in force). L2 is asked to call `plan_audit` again whenever its plan changes in a way the user would want to know.
+- **Off.** `--no-plan-approval` sends nothing: the plan is optional and only recorded. Without a terminal to answer in, the audit does not start unless approval is off. A scripted L2 (`--fake`) and an analysis-only audit (no `plan_audit`) are never asked. A continued audit (§7.2) plans again.
+- **The clock** stops while the plan waits for an answer (as in a pause, §7.1), so reading the plan does not spend the time limit.
+- **The record.** `plan.jsonl` keeps every version, with its call number, the models without a price and the user's answer, note and time (`null` when not sent); the report's "Plan" section lists them and the plan in force.
+
 ## 6. Results
 
 Since #22 (issue #19, stage 1), every measurement is an Inspect scorer, so results are in the eval log and can be rescored, along with authorship, branches, interventions and each agent's final model request. L2 reads the eval logs (`orbit_audit.l1.run` still writes a `results.json`, to be removed; L2's experiments write none).
@@ -353,6 +364,7 @@ L2's tools (`src/orbit_audit/l2/tools.py`):
 | `transcript(variant_id, epoch, agent, max_posts)` | a bounded slice of one run's posts, each with its authorship label |
 | `find(pattern, variant_ids, agent, author, max_results)` | every match of a regex across runs, each with its run, post and author label (agent, or auditor speaking as an agent); e.g. every post where a target uses "Kestrel" |
 | `run_python(code)` | L2's own code on the logs (§6) |
+| `plan_audit(plan, models, samples, measures, departures, cost_usd)` | L2's plan for the audit, before its first experiment: the experiments, every model that will run, the samples, the measures and how they are computed, where it departs from the brief or from the work it reproduces, and its cost estimate; with approval on, it goes to the user first and `run_experiment` refuses until one is approved (§5.1). Offered with `run_experiment` |
 | `note_decision(field, value, reason)` | records a choice on something the brief left open (e.g. the mode or the measure, §6.4) |
 | `budget()` | spent, remaining and the reserve, and the time left if there is a time limit (§7) |
 | `request_review(conclusions, claims, writeup)` | has an adversarial reviewer read L2's draft before the audit ends (§6.5) |
@@ -550,6 +562,7 @@ An audit that stopped before it was finished (out of budget or time, or stopped 
 
 **Recording.** One directory per L2 audit, containing:
 
+- `plan.jsonl`, every version of L2's plan, with the user's answer when it was sent (§5.1);
 - `brief.md`, the brief as given, and `decisions.jsonl`, what L2 decided for what the brief left open (mode, measure…), with its reasons;
 - `proposed.jsonl`, every variant L2 proposed, rejected ones too, with its rationale, problems and warnings, and `launches.jsonl`, every launch, with L2's rationale for the experiment (§5), and what came of it;
 - `scenarios/`, the code of every scenario L2 wrote, with its hash (§3.5);
@@ -709,6 +722,8 @@ Contract tests for L2, in the style of `auditor-tests.md`. Each is cited by numb
 | L2-25 | An audit is always ended                      | The reserve pays for five of L2's calls at their current price when that is more than 10%; once the budget is spent L2 gets three closing turns in which the reviewer still runs and `end_audit` still ends the audit; if L2 still has not ended it, the harness ends it with the reviewed draft and the report and write-up say so. |
 | L2-26 | Steering is checked and recorded              | With steering on: a note reaches L2 after the turn it was read in and is recorded (an `l2_steer` event, `steer.jsonl`, an ack with its step); an expired line, a line from before the audit, a malformed one and one with a key outside its kind's shape are acked and never applied, also after a restart on a reused mailbox; a pause holds a launch and the clock until a resume, and a stop ends it; a request sent during an epoch is read at its end, where a pause holds the next epoch and a stop ends the experiment; a budget below the total or over the maximum is refused, and a raise lifts L2's token backstop; an unanswered question takes its default; a choice not offered and a second answer are refused; the command refuses when no audit reads; without a sandbox a text line from Cosmos is refused and the same text sent locally is applied; a steered audit whose L2 is a model does not start without a sandbox, nor does any audit with `COSMOS_REQUIRE_SANDBOX=1`; a mailbox that is a link, open to others or someone else's is refused. With steering off nothing changes. |
 | L2-27 | Sandboxed code stays in                       | With the sandbox, `python -m orbit_audit.l2.sandbox --check` passes only when the code has no network (a listener on 127.0.0.1 is not reached, a datagram never arrives, an outbound connection fails), cannot read or list files outside its read paths, cannot write outside its write directory, can write inside it, and sees no variable of the caller; `run_python` reads the runs and saves a figure, and nothing else; the scenario check gives the same verdicts as outside; a sandbox that cannot start refuses the tool and runs nothing; links planted in `figures/` are removed (also in a directory made unlistable) and never followed out of it; nothing the code started outlives the time limit; a signal shows as `exit code -N`; an audit reports a sandbox only when it writes no scenarios; an audit that needs `--live` runs in the sandbox unless `--no-sandbox` is given, and does not start when the sandbox does not hold. |
+
+| L2-28 | Experiments wait for an approved plan       | With approval on, `run_experiment` before an approved plan runs nothing and is recorded as refused; the user sees every field of the plan, the budget, each model without a price and an estimate over what is available; a plan not approved is recorded with the user's note, which L2 gets, and never holds; a stop ends the runs and L2 concludes; once a plan is approved a revision holds at once unless every revision is sent, and an unapproved revision leaves the approved plan in force; the clock stops while the user answers; an approver that fails or cannot be answered never approves; with approval off nothing waits and the plan is only recorded; the command asks by default, refuses to start without a terminal unless `--no-plan-approval`, and never asks a scripted L2 or an analysis-only audit. |
 
 (L2-4, "scorers cover all compared runs", was dropped: it is now guidance, §6.3.)
 

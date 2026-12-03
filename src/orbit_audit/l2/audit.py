@@ -7,6 +7,7 @@ One directory per audit::
       brief.md                the brief as given
       ledger.json             spend by kind, reserve, remaining (rewritten on every change)
       launches.jsonl          every launch L2 asked for, with its rationale, and what came of it
+      plan.jsonl              every version of L2's plan, with the user's answer when it was sent
       experiments/exp-<n>/    one milestone 1 audit directory per launch
       scenarios/              the scenarios L2 wrote: <name>.py and <name>.sha256
 
@@ -56,6 +57,7 @@ from __future__ import annotations
 import json
 import math
 import shutil
+import sys
 import tempfile
 import time
 from collections.abc import Callable, Sequence
@@ -705,7 +707,14 @@ def carry_over(earlier: Path, out: Path) -> dict[str, Any]:
 def main(argv: Sequence[str] | None = None) -> None:
     """``python -m orbit_audit.l2.audit (--brief <brief> | --question <text> --budget <usd>)
     [--mock] [--fake] [--model M] [--analysis-only <milestone 1 audit dir>]
-    [--sandbox | --no-sandbox] [--steer] [--continue <L2 audit dir>]``.
+    [--sandbox | --no-sandbox] [--steer] [--continue <L2 audit dir>]
+    [--no-plan-approval | --approve-revisions]``.
+
+    When L2 is a model and the audit can run experiments, its plan (``plan_audit``) goes
+    to the user in this terminal before any experiment (``orbit_audit.l2.approval``);
+    ``--approve-revisions`` sends every revision too, and ``--no-plan-approval`` sends
+    none. Without a terminal to answer in, the audit does not start unless approval is
+    off.
 
     ``--continue`` starts a new audit from an earlier one (``Audit.create(carry=...)``),
     with ``--brief`` or, without it, the earlier audit's brief.
@@ -732,6 +741,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     from orbit_audit.l2 import agent
     from orbit_audit.l2 import steer as steer_
+    from orbit_audit.l2.approval import terminal_approver
     from orbit_audit.l2.audit_report import write_report
     from orbit_audit.l2.fake import ANALYSIS, FULL, PROMPT, fake_model
     from orbit_audit.l2.progress import reporter
@@ -780,6 +790,16 @@ def main(argv: Sequence[str] | None = None) -> None:
                              "read, also in an audit that needs --live (and whatever "
                              "L2_SANDBOX says); refused for a steered audit whose L2 is a "
                              "model, and with COSMOS_REQUIRE_SANDBOX=1")
+    approval = parser.add_mutually_exclusive_group()
+    approval.add_argument("--no-plan-approval", action="store_true",
+                          help="do not send L2's plan to you for approval: experiments run "
+                               "without it (for an unattended audit). By default an LLM L2's "
+                               "plan waits for your answer in this terminal before any "
+                               "experiment runs")
+    approval.add_argument("--approve-revisions", action="store_true",
+                          help="also send each revision of an approved plan to you (by "
+                               "default a revision holds at once, so a running audit never "
+                               "waits on you after its start)")
     parser.add_argument("--quiet", action="store_true",
                         help="show no progress (the live status panel, or lines when the "
                              "output is not a terminal) while the audit runs")
@@ -876,6 +896,12 @@ def main(argv: Sequence[str] | None = None) -> None:
                     "allowed_changes" if planned.writes_scenarios else
                     f"{planned.scenarios_dir} holds written scenarios, which this audit "
                     "imports into its own process, outside the sandbox: not started"))
+        # An LLM L2's plan waits for the user's answer before any experiment, unless off.
+        asks = (not args.fake and args.analysis_only is None and not args.no_plan_approval)
+        if asks and not sys.stdin.isatty():  # before anything is made
+            raise SystemExit("L2's plan is sent to you for approval in this terminal before "
+                             "any experiment, but there is no terminal to answer in: run the "
+                             "audit in one, or add --no-plan-approval")
         if steering is not None and sandbox is not None:
             visible = [out / FIGURES, out / "experiments",
                        *([args.analysis_only] if args.analysis_only else []),
@@ -891,7 +917,10 @@ def main(argv: Sequence[str] | None = None) -> None:
         mailbox, limit = steering
         audit.steering = steer_.Steering(mailbox, audit, max_budget=limit,
                                          sandbox=audit.sandbox_report())
-    tools = Tools(audit, on_end=write_report)
+    shown: dict[str, Any] = {}
+    tools = Tools(audit, on_end=write_report,
+                  approve=terminal_approver(lambda: shown.get("status")) if asks else None,
+                  approve_revisions=args.approve_revisions)
     model = None if args.fake else args.model or agent.MODEL
     if model is not None:
         print(f"L2 is {model}; budget ${audit.brief.budget_usd:.2f} (L2's calls "
@@ -901,8 +930,13 @@ def main(argv: Sequence[str] | None = None) -> None:
               "L2's code runs as you, outside a sandbox (" + (
                   "--no-sandbox" if args.no_sandbox else
                   "a scripted audit; --sandbox turns one on") + ").", flush=True)
+        if tools.approve is not None:
+            print("L2's plan comes to you here for approval before its first experiment"
+                  + (", and so does every revision" if tools.approve_revisions else "")
+                  + " (--no-plan-approval turns this off).", flush=True)
     try:
-        with reporter(audit, quiet=args.quiet, model=model or "the fake L2"):
+        with reporter(audit, quiet=args.quiet, model=model or "the fake L2") as status:
+            shown["status"] = status
             if model is None:
                 script = ANALYSIS if args.analysis_only else FULL
                 agent.run_l2(tools, fake_model(script), PROMPT, time_limit=args.time_limit)
