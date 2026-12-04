@@ -137,11 +137,13 @@ runs from the Drive folder have no manifest:
 
 ## Watch a run while it runs
 
-Off unless you ask for it. It needs a cosmos server with live runs (cosmos' spec
-21) and cosmos' Inspect hook in this project's environment, next to Inspect (a
+Off unless you ask for it. It needs a cosmos server with live runs turned on
+(cosmos' spec 21: `COSMOS_LIVE_RUNS=true` on the server, off by default since cosmos
+2.0.0) and cosmos' Inspect hook in this project's environment, next to Inspect (a
 `cosmos` installed with `uv tool install` runs in an environment of its own, where
 Inspect does not find the hook). `uv sync` removes it again, so run with
-`uv run --no-sync`:
+`uv run --no-sync`. If you are in more than one cosmos project, name the one the run
+goes to with `COSMOS_PROJECT=<project>`; otherwise no live run opens:
 
 ```bash
 uv pip install 'cosmos-evals[inspect]'   # or, from a checkout: uv pip install -e '../cosmos[inspect]'
@@ -163,8 +165,10 @@ At the end the runner calls `cosmos live end` with `finished`, `cancelled`
 What you see while it runs is provisional: the uploaded files are the record,
 and the run page is rebuilt from them. `COSMOS_RUN_KEY` is a secret that works
 for that one run until it ends; the runner never prints it and it is not written
-to any file. If `cosmos` is missing or the server cannot be reached, the runner
-prints `cosmos: no live run opened` and carries on; upload the run as usual.
+to any file. If no live run opens (`cosmos` is missing, the server cannot be
+reached or refuses), the runner prints `cosmos: no live run opened (<reason>)`, with
+the reason `cosmos live open` gave, and carries on without streaming: the scenario
+processes do not try to open runs of their own. Upload the run as usual.
 
 ## Reading a run
 

@@ -13,7 +13,7 @@ import sys
 import pytest
 
 import orbit_audit.l1.run as run
-from orbit_audit.l1.run import LIVE_VARIABLES, main
+from orbit_audit.l1.run import LIVE_VARIABLES, STREAM_VARIABLES, main
 
 SLUG = "r3a9k2xq"
 KEY = "cosk_Zx81QpLm_0123456789abcdefghijABCDEFGHIJ-_"
@@ -25,7 +25,10 @@ with open(os.environ["FAKE_COSMOS_CALLS"], "a") as calls:
 if sys.argv[1:3] == ["live", "open"]:
     code = int(os.environ.get("FAKE_COSMOS_EXIT", "0"))
     if code:
-        print("could not reach cosmos", file=sys.stderr)
+        # A failing open whose stdout still carries a key: stdout must never be echoed.
+        print("export COSMOS_RUN_KEY={KEY}")
+        print("Traceback noise", file=sys.stderr)
+        print(os.environ.get("FAKE_COSMOS_ERROR", "could not reach cosmos"), file=sys.stderr)
         sys.exit(code)
     print("export COSMOS_LIVE_RUN={SLUG}")
     print("export COSMOS_RUN_KEY={KEY}")
@@ -120,7 +123,9 @@ def test_the_run_goes_on_when_cosmos_cannot_open_one(tmp_path, cosmos, monkeypat
         (tmp_path / "bin" / "cosmos").write_text(f"#!{sys.executable}\nprint('export X=1')\n")
     out = tmp_path / "run"
     main([*ONE, "--out", str(out)])
-    assert "no live run opened" in capsys.readouterr().out
+    printed = capsys.readouterr()
+    assert "no live run opened" in printed.out
+    assert KEY not in printed.out + printed.err
     assert "live_run" not in json.loads((out / "manifest.json").read_text())
     assert (out / "results.json").exists()
     assert [call["argv"][:2] for call in cosmos()] in ([], [["live", "open"]])
@@ -140,3 +145,48 @@ def test_a_run_that_stops_early_says_how(tmp_path, cosmos, monkeypatch, error, s
         main([*ONE, "--out", str(tmp_path / "run")])
     assert cosmos()[-1]["argv"] == ["live", "end", "--state", state]
     assert not any(name in os.environ for name in LIVE_VARIABLES)
+
+
+def test_children_do_not_stream_when_no_run_opened(tmp_path, cosmos, monkeypatch):
+    """A failed open turns streaming off for every process, so no child's hook opens a
+    run of its own; the caller's environment is back as it was afterwards."""
+    monkeypatch.setenv("COSMOS_STREAM", "1")
+    monkeypatch.setenv("COSMOS_RUN_KEY", "cosk_stale")  # left over, with no run to join
+    monkeypatch.setenv("FAKE_COSMOS_EXIT", "1")
+    seen = []
+
+    def child(name, condition, args, out):
+        seen.append({name: os.environ.get(name) for name in STREAM_VARIABLES})
+        return []
+
+    monkeypatch.setattr(run, "_run_in_subprocess", child)
+    main(["--mock", "--scenario", "mfa_rumor", "--conditions", "baseline,l1", "--epochs", "1",
+          "--out", str(tmp_path / "run")])
+    assert seen == [dict.fromkeys(STREAM_VARIABLES)] * 2
+    assert [call["argv"][:2] for call in cosmos()] == [["live", "open"]]
+    assert os.environ["COSMOS_STREAM"] == "1"
+    assert os.environ["COSMOS_RUN_KEY"] == "cosk_stale"
+
+
+def test_the_reason_no_run_opened_is_printed_and_stdout_never(tmp_path, cosmos, monkeypatch,
+                                                              capsys):
+    monkeypatch.setenv("COSMOS_STREAM", "1")
+    monkeypatch.setenv("FAKE_COSMOS_EXIT", "1")
+    monkeypatch.setenv("FAKE_COSMOS_ERROR", "Error: HTTP 422: say which project: --project "
+                       "(you can upload to default, home) cosk_abcdefgh_" + "x" * 32)
+    main([*ONE, "--out", str(tmp_path / "run")])
+    line = next(line for line in capsys.readouterr().out.splitlines()
+                if "no live run opened" in line)
+    assert "Traceback noise / Error: HTTP 422: say which project: --project" in line
+    assert "cosk_" not in line and "[redacted]" in line
+    assert KEY not in line and "export" not in line
+
+
+def test_a_long_reason_is_trimmed(tmp_path, cosmos, monkeypatch, capsys):
+    monkeypatch.setenv("COSMOS_STREAM", "1")
+    monkeypatch.setenv("FAKE_COSMOS_EXIT", "1")
+    monkeypatch.setenv("FAKE_COSMOS_ERROR", "y" * 2000)
+    main([*ONE, "--out", str(tmp_path / "run")])
+    line = next(line for line in capsys.readouterr().out.splitlines()
+                if "no live run opened" in line)
+    assert "y" * 250 in line and "y" * 300 not in line and line.count("...") == 1
