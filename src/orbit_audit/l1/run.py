@@ -432,6 +432,11 @@ def write_manifest(out: Path, manifest: dict[str, Any]) -> Path:
 LIVE_OPENED = ("COSMOS_LIVE_RUN", "COSMOS_RUN_KEY")  # what `cosmos live open` prints
 LIVE_VARIABLES = (*LIVE_OPENED, "COSMOS_LIVE_ROOT")
 _LIVE_EXPORT = re.compile(rf"^export ({'|'.join(LIVE_OPENED)})=([A-Za-z0-9_-]+)$", re.MULTILINE)
+# Any of these switches cosmos' Inspect hook on (COSMOS_STREAM=1, or a run to join).
+STREAM_VARIABLES = ("COSMOS_STREAM", *LIVE_VARIABLES)
+# Words that look like a secret, never quoted from the CLI's error output: cosmos' tokens
+# and run keys (``cos_``, ``cosk_``, ``coa_``, ``cosa_``) and API keys (``sk-``).
+_SECRET_WORD = re.compile(r"\b(?:cos_|cosk_|coa_|cosa_|sk-)\S*")
 
 
 def _cosmos(*args: str) -> subprocess.CompletedProcess[str] | None:
@@ -455,7 +460,11 @@ def open_live_run(out: Path, samples_total: int) -> str | None:
     its path under it (``<scenario>/<condition>/x.eval``), as the upload will.
     Returns the slug, or None when streaming is off, when a wrapper
     opened a run already, or when the command fails: a run never fails because cosmos
-    cannot be reached. The key is a secret and is never printed."""
+    cannot be reached. When it fails, the line printed gives the CLI's reason, and
+    ``STREAM_VARIABLES`` leave the environment, so neither this process's hook nor the
+    children's opens a live run of its own: one invocation never splits into several
+    runs (``main`` puts them back when the run ends). The key is a secret and is never
+    printed: the CLI's stdout, which carries it, is never echoed."""
     if os.environ.get("COSMOS_STREAM") != "1" or os.environ.get("COSMOS_LIVE_RUN"):
         return None
     completed = _cosmos("live", "open", "--manifest", str(out / "manifest.json"),
@@ -463,12 +472,31 @@ def open_live_run(out: Path, samples_total: int) -> str | None:
     found = (dict(_LIVE_EXPORT.findall(completed.stdout))
              if completed is not None and completed.returncode == 0 else {})
     if set(found) != set(LIVE_OPENED):
-        print("cosmos: no live run opened; the run goes on and can be uploaded when it ends",
-              flush=True)
+        for name in STREAM_VARIABLES:
+            os.environ.pop(name, None)
+        print(f"cosmos: no live run opened ({_live_open_failure(completed)}); the run goes on "
+              "without streaming and can be uploaded when it ends", flush=True)
         return None
     os.environ.update(found, COSMOS_LIVE_ROOT=str(out.resolve()))
     print(f"cosmos: live run {found['COSMOS_LIVE_RUN']}", flush=True)
     return found["COSMOS_LIVE_RUN"]
+
+
+def _live_open_failure(completed: subprocess.CompletedProcess[str] | None) -> str:
+    """Why ``cosmos live open`` opened nothing, in a line: the last two non-empty lines of
+    its stderr, trimmed, with any word that looks like a secret replaced. Its stdout is
+    never read here: it carries the run key."""
+    if completed is None:
+        return "the cosmos CLI is not installed or did not answer"
+    lines = [line.strip() for line in completed.stderr.splitlines() if line.strip()][-2:]
+    reason = _SECRET_WORD.sub("[redacted]", " / ".join(lines))
+    if len(reason) > 300:
+        reason = reason[:297] + "..."
+    if reason:
+        return reason
+    if completed.returncode:
+        return f"cosmos live open exited {completed.returncode}"
+    return "cosmos live open printed no run"
 
 
 def end_live_run(state: str) -> None:
@@ -616,6 +644,9 @@ def main(argv: list[str] | None = None) -> None:
         scenarios[name] = scenario
     manifest = None
     live_run = None
+    # What open_live_run takes out of the environment when it opens nothing; put back
+    # at the end, for a caller that runs main() again in this process.
+    streaming = {name: os.environ[name] for name in STREAM_VARIABLES if name in os.environ}
     if not args.no_manifest:
         manifest = build_manifest(scenarios, conditions, args.epochs, models, pr=args.pr,
                                   argv=sys.argv[1:] if argv is None else argv)
@@ -634,6 +665,8 @@ def main(argv: list[str] | None = None) -> None:
     finally:
         if live_run is not None:
             end_live_run(state)
+        else:
+            os.environ.update(streaming)
     if manifest is not None:
         manifest["finished_at"] = _now()
         print(f"manifest: {write_manifest(out, manifest)}")
