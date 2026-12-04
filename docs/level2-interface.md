@@ -310,6 +310,8 @@ If a comparison of setups uses either of these, the report says that the seat's 
 
 `run_experiment(variants, epochs, rationale, confirm=False)` (the L2 tool) launches one **experiment**: it builds every variant (`apply`), checks it (§3.4) and, if none is rejected, runs them in a new directory of the audit, `experiments/exp-<n>` (`orbit_audit.l2.experiment`). Scenarios L2 writes itself (§3.5) run through the same path.
 
+**Plan approval first.** By default an LLM L2's plan (`plan_audit`) goes to the person running the audit, and `run_experiment` refuses until they approve it and refuses any model the approved plan does not list; `--no-plan-approval` turns this off for an unattended audit (§5.1).
+
 - **Rationale:** required, and refused if empty: what the last results showed (for the first experiment, what L2 starts from) and why this experiment comes next. It explains the step between experiments, where each variant's own `rationale` (§3.1) explains why that variant is in it. It is recorded with the launch in `launches.jsonl` whatever came of it (refused and rejected launches included; a call whose variants are not even a JSON list is only in `trace.jsonl`) and in the experiment's `brief.md`, and the report shows it above the experiment's variants and their rationales, so the search can be read in order.
 
 - **One epoch at a time:** each epoch is one subprocess making one `inspect_eval` call over all the variants' tasks, so variants within an epoch run in parallel and every variant gets epoch _e_ before any gets _e + 1_;
