@@ -152,7 +152,7 @@ def test_the_cli_runs_the_llm_agent_with_the_prompt(tmp_path, monkeypatch, capsy
     sandbox_holds(monkeypatch)
     with pytest.raises(SystemExit) as stop:  # the stand-in never ends the audit
         main(["--brief", str(brief(tmp_path, 1.0)), "--out", str(tmp_path / "a"), "--mock",
-              "--live", "--time-limit", "150"])
+              "--live", "--time-limit", "150", "--no-plan-approval"])
     assert stop.value.code == 2
     assert calls == [(MODEL, SYSTEM_PROMPT, 150)]
     assert f"L2 is {MODEL}" in capsys.readouterr().out
@@ -188,7 +188,8 @@ def test_an_audit_whose_l2_is_a_model_runs_its_code_in_the_sandbox_by_default(
         tools.audit.sandbox))
     monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: None)
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
-    args = ["--brief", str(brief(tmp_path, 1.0)), "--mock", "--live", "--quiet"]
+    args = ["--brief", str(brief(tmp_path, 1.0)), "--mock", "--live", "--quiet",
+            "--no-plan-approval"]
     box = sandbox_holds(monkeypatch)
     with pytest.raises(SystemExit):  # the stand-in never ends the audit
         main([*args, "--out", str(tmp_path / "a")])
@@ -218,7 +219,7 @@ def test_an_audit_whose_l2_is_a_model_runs_its_code_in_the_sandbox_by_default(
     assert seen == [box, None, None, None]
     assert not any((tmp_path / name).exists() for name in "def")
     capsys.readouterr()
-    scripted = ["--brief", args[1], "--quiet", "--model", "mockllm/l2"]
+    scripted = ["--brief", args[1], "--quiet", "--model", "mockllm/l2", "--no-plan-approval"]
     with pytest.raises(SystemExit):  # nothing live: as before, and no flag is blamed
         main([*scripted, "--mock", "--out", str(tmp_path / "h")])
     assert seen[4:] == [None] and "outside a sandbox (a scripted audit; --sandbox turns one " \

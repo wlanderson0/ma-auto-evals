@@ -124,6 +124,20 @@ If the brief does not fix the mode, state yours with note_decision before your f
 experiment, with your reason. Record your other choices (a measure, how many epochs, a
 change of mode or of hypothesis) with note_decision when you make them.
 
+# Your plan
+If plan_audit is among your tools, call it before your first experiment, once you know
+enough to plan (you may read the scenarios and write one first): the experiments, every
+model the agents will run on, the samples, the measures and how each is computed, where
+you depart from the brief or from the work it reproduces (its code, models, sample sizes,
+metric definitions), and your cost estimate. Be concrete: the plan is how the person
+running the audit catches a wrong model or measure before the budget is spent. If the
+first message says the plan goes to them for approval, no experiment runs until they
+approve it, and none with a model the plan does not list; if they do not approve it,
+revise it as their note asks and call plan_audit again; if they stop the audit,
+conclude. Never swap a model you planned for another without saying so: if a model
+cannot run, revise the plan. If the plan changes later in a way they would want to know
+(other models, fewer samples, another measure), call plan_audit again first.
+
 {GUIDANCE}
 # Budget
 Every model call costs money, your own included, and the budget covers everything. A
@@ -244,6 +258,8 @@ def brief_message(tools: Tools) -> str:
                      f"the last {TIME_RESERVE:.0%} is held back for your report: once only "
                      "that is left, no new experiment or epoch starts and you conclude "
                      "(the query tools still work; budget shows the time left)")
+    if audit.analysis is None:
+        lines.append(plan_line(tools))
     if audit.carried is not None:
         lines += ["", *continuation_lines(audit)]
     if audit.analysis is not None:
@@ -300,6 +316,20 @@ def brief_message(tools: Tools) -> str:
     if audit.steering is not None:
         lines += ["", STEERING]
     return "\n".join(lines)
+
+
+def plan_line(tools: Tools) -> str:
+    """What the first message says about the approval of L2's plan (``plan_audit``)."""
+    if tools.approve is None:
+        return ("- plan approval: off; plan_audit records your plan, which is not sent to "
+                "the user")
+    return ("- plan approval: your plan (plan_audit) goes to the user before any experiment; "
+            "they approve it, ask you to revise it (with a note), or stop the audit; no "
+            "experiment runs until a plan is approved, nor with a model the plan in force "
+            "does not list; "
+            + ("every revision goes to them too" if tools.approve_revisions else
+               "once one is approved, a revision goes to them only if it adds a model they "
+               "have not approved, and otherwise holds at once"))
 
 
 def continuation_lines(audit: Any) -> list[str]:
