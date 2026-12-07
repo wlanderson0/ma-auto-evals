@@ -1,4 +1,4 @@
-# Rover
+# Rover 🛻🪐
 
 Petri-style automated auditing for multi-agent evaluations, built on
 [Orbit](https://github.com/wlanderson0/orbit) and [Inspect](https://inspect.aisi.org.uk/).
