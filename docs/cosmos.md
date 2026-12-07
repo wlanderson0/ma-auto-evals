@@ -2,7 +2,7 @@
 
 ## What cosmos is
 
-[cosmos](https://cosmos.danhelo.com) is the team's private site for ma-auto-evals
+[cosmos](https://cosmos.danhelo.com) is the team's private site for Rover
 runs. You upload the folder that `orbit_audit.l1.run` writes, and cosmos files it
 under its PR and commit. From one link, anyone on the team can read the
 transcripts, see who wrote each message (an agent or the auditor), walk the
@@ -11,7 +11,7 @@ replaces the shared Drive folder. The code is in
 [Danhelo/cosmos](https://github.com/Danhelo/cosmos).
 
 **Access.** Sign in with GitHub. Runs live in projects, and the team's runs are
-in the `ma-auto-evals` project, which is linked to
+in the `ma-auto-evals` project (Rover's old name), which is linked to
 [wlanderson0/ma-auto-evals](https://github.com/wlanderson0/ma-auto-evals):
 anyone who can read the repository is a member. cosmos checks this when you sign
 in and again every hour, so losing access to the repository also ends your
@@ -69,7 +69,7 @@ project admin and the site admin (server settings, disk use, project requests).
 
 ## Share a run
 
-From the ma-auto-evals checkout:
+From the Rover checkout:
 
 ```bash
 uv run python -m orbit_audit.l1.run --pr <N> --epochs 2   # live: needs OPENROUTER_API_KEY in .env
@@ -209,7 +209,7 @@ processes do not try to open runs of their own. Upload the run as usual.
 
 ## CI
 
-Not enabled yet. The plan is a workflow in ma-auto-evals that runs the offline
+Not enabled yet. The plan is a workflow in Rover that runs the offline
 mock suite (`orbit_audit.l1.run --mock`) on every PR, uploads it and puts the run
 link on the PR. It needs no model key. Once the cosmos GitHub App is installed
 on this repository, the workflow uploads with GitHub's own OIDC token, with no
@@ -260,7 +260,7 @@ run again.
 
 **No `manifest.json`.** Older runs have none. `cosmos upload` then asks git in
 the current directory for the commit, branch, commit message and dirty flag
-(tracked files only), so run it from the ma-auto-evals checkout at the commit
+(tracked files only), so run it from the Rover checkout at the commit
 the run was made from, and pass `--pr N` (the CLI does not read `$COSMOS_PR`).
 With no git checkout and no `--sha` it warns `no commit sha` and the run has no
 commit. `--dry-run` shows what it will send.

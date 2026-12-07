@@ -1,9 +1,10 @@
 # Agent guide
 
-Instructions for coding agents working in ma-auto-evals. People start with the
+Instructions for coding agents working in Rover (the
+repository `wlanderson0/ma-auto-evals`). People start with the
 [README](README.md).
 
-ma-auto-evals adds Petri-style automated auditing to multi-agent evaluations on
+Rover adds Petri-style automated auditing to multi-agent evaluations on
 [Orbit](https://github.com/wlanderson0/orbit) and
 [Inspect](https://inspect.aisi.org.uk/). The Python package is `orbit_audit`.
 The specs are [`docs/spec.md`](docs/spec.md) and the test contract
