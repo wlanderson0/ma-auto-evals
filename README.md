@@ -1,7 +1,11 @@
-# ma-auto-evals
+# Rover
 
 Petri-style automated auditing for multi-agent evaluations, built on
 [Orbit](https://github.com/wlanderson0/orbit) and [Inspect](https://inspect.aisi.org.uk/).
+
+Rover was called ma-auto-evals. The GitHub repository
+(`wlanderson0/ma-auto-evals`), the Python package and the Cosmos project keep their
+existing names.
 
 - Spec: [`docs/spec.md`](docs/spec.md)
 - Test contract: [`docs/auditor-tests.md`](docs/auditor-tests.md)
@@ -18,16 +22,16 @@ optional per-developer claim limit in Orbit's Jira environment.
 
 ## Architecture
 
-ma-auto-evals runs multi-agent evaluations on Orbit under three levels of auditor, and
+Rover runs multi-agent evaluations on Orbit under three levels of auditor, and
 [Cosmos](https://github.com/Danhelo/cosmos) shows what they produce.
 
-![Overview: the researcher's brief goes to the L2 auditor in ma-auto-evals, which launches Orbit runs; an L1 auditor acts on a run and an L0 auditor plays one agent's seat; audit outputs are uploaded to Cosmos, whose comments and steering L2 reads back](docs/architecture/architecture-overview.drawio.svg)
+![Overview: the researcher's brief goes to the L2 auditor in Rover, which launches Orbit runs; an L1 auditor acts on a run and an L0 auditor plays one agent's seat; audit outputs are uploaded to Cosmos, whose comments and steering L2 reads back](docs/architecture/architecture-overview.drawio.svg)
 
-Inside ma-auto-evals, L2 is a research loop over experiments, and each audited run holds Orbit,
+Inside Rover, L2 is a research loop over experiments, and each audited run holds Orbit,
 the L1 and L0 auditors, the evidence record and Inspect AI. (L2 does not yet run L0 or L1 auditors
 inside its own experiments; see [`docs/level2-interface.md`](docs/level2-interface.md) §1.)
 
-![ma-auto-evals in detail: the L2 loop (hypothesise, design, run, analyse, claims and write-up), one audited run with the L1 auditor, evidence, Orbit's agents and the L0 seat on Inspect AI, and the run folders and L2 study files it writes](docs/architecture/architecture-detail.drawio.svg)
+![Rover in detail: the L2 loop (hypothesise, design, run, analyse, claims and write-up), one audited run with the L1 auditor, evidence, Orbit's agents and the L0 seat on Inspect AI, and the run folders and L2 study files it writes](docs/architecture/architecture-detail.drawio.svg)
 
 ## Setup
 
