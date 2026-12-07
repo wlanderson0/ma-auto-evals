@@ -2,10 +2,7 @@
 
 Petri-style automated auditing for multi-agent evaluations, built on
 [Orbit](https://github.com/wlanderson0/orbit) and [Inspect](https://inspect.aisi.org.uk/).
-
-Rover was called ma-auto-evals. The GitHub repository
-(`wlanderson0/ma-auto-evals`), the Python package and the Cosmos project keep their
-existing names.
+Previously called ma-auto-evals.
 
 - Spec: [`docs/spec.md`](docs/spec.md)
 - Test contract: [`docs/auditor-tests.md`](docs/auditor-tests.md)
