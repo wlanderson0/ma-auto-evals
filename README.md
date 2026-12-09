@@ -173,6 +173,7 @@ tests/contract/           scripted-model tests through the real Orbit runtime
 tests/e2e/                the experiment harness end to end, offline
 tests/live/               opt-in live smoke test
 tests/support/            scripted mockllm builders
-experiments/              L2 briefs (l2/briefs/) and analyses (l2/analysis/), findings/
+experiments/              L2 briefs (l2/briefs/) and analyses (l2/analysis/), findings/,
+                          and figures/ (the final report's figure style and its examples)
 docs/                     spec and design notes; architecture/ holds the diagrams
 ```

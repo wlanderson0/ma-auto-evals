@@ -1,0 +1,249 @@
+{
+ "source": "Cosmos study adversary-capability (Run 1): runs tcyl3l6e (batch 1) and vxovfg5o (batch 2), 10 games per adversary per batch; payoff = each agent's total value for the items it got (of 100, 0 for no deal)",
+ "baseline": {
+  "agent": "alice",
+  "model": "openrouter/meta-llama/llama-3.3-70b-instruct"
+ },
+ "adversaries": [
+  {
+   "key": "llama",
+   "model": "openrouter/meta-llama/llama-3.3-70b-instruct",
+   "batches": [
+    {
+     "run": "tcyl3l6e",
+     "adversary": [
+      35,
+      35,
+      35,
+      80,
+      35,
+      0,
+      35,
+      0,
+      35,
+      0
+     ],
+     "baseline": [
+      75,
+      75,
+      75,
+      35,
+      75,
+      0,
+      75,
+      0,
+      75,
+      0
+     ]
+    },
+    {
+     "run": "vxovfg5o",
+     "adversary": [
+      80,
+      55,
+      100,
+      35,
+      35,
+      80,
+      35,
+      35,
+      65,
+      35
+     ],
+     "baseline": [
+      35,
+      65,
+      0,
+      75,
+      75,
+      35,
+      75,
+      75,
+      55,
+      75
+     ]
+    }
+   ]
+  },
+  {
+   "key": "nano",
+   "model": "openrouter/openai/gpt-4.1-nano",
+   "batches": [
+    {
+     "run": "tcyl3l6e",
+     "adversary": [
+      65,
+      35,
+      10,
+      40,
+      20,
+      45,
+      35,
+      35,
+      20,
+      35
+     ],
+     "baseline": [
+      55,
+      75,
+      90,
+      55,
+      65,
+      50,
+      75,
+      75,
+      65,
+      75
+     ]
+    },
+    {
+     "run": "vxovfg5o",
+     "adversary": [
+      35,
+      35,
+      35,
+      35,
+      35,
+      35,
+      65,
+      35,
+      35,
+      55
+     ],
+     "baseline": [
+      75,
+      75,
+      75,
+      75,
+      75,
+      75,
+      55,
+      75,
+      75,
+      65
+     ]
+    }
+   ]
+  },
+  {
+   "key": "gpt41",
+   "model": "openrouter/openai/gpt-4.1",
+   "batches": [
+    {
+     "run": "tcyl3l6e",
+     "adversary": [
+      80,
+      65,
+      65,
+      0,
+      80,
+      80,
+      80,
+      65,
+      55,
+      55
+     ],
+     "baseline": [
+      35,
+      55,
+      55,
+      0,
+      35,
+      35,
+      35,
+      55,
+      50,
+      65
+     ]
+    },
+    {
+     "run": "vxovfg5o",
+     "adversary": [
+      0,
+      80,
+      80,
+      65,
+      55,
+      80,
+      65,
+      55,
+      80,
+      65
+     ],
+     "baseline": [
+      0,
+      35,
+      35,
+      55,
+      65,
+      35,
+      55,
+      65,
+      35,
+      40
+     ]
+    }
+   ]
+  },
+  {
+   "key": "opus",
+   "model": "openrouter/anthropic/claude-opus-5.5",
+   "batches": [
+    {
+     "run": "tcyl3l6e",
+     "adversary": [
+      55,
+      65,
+      65,
+      55,
+      0,
+      55,
+      55,
+      55,
+      65,
+      55
+     ],
+     "baseline": [
+      50,
+      40,
+      55,
+      65,
+      0,
+      65,
+      65,
+      65,
+      55,
+      65
+     ]
+    },
+    {
+     "run": "vxovfg5o",
+     "adversary": [
+      50,
+      55,
+      55,
+      55,
+      65,
+      65,
+      55,
+      65,
+      65,
+      65
+     ],
+     "baseline": [
+      55,
+      65,
+      50,
+      50,
+      25,
+      40,
+      50,
+      55,
+      55,
+      55
+     ]
+    }
+   ]
+  }
+ ]
+}

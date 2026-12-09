@@ -1,0 +1,69 @@
+# The SPAR final report's figure style: plain, editorial, one accent colour.
+# Apply it with plt.style.use("experiments/figures/report.mplstyle"), or call
+# experiments.figures.style.use(). style.py holds what a style file cannot say:
+# the takeaway title, the reference band, direct labels and the named colours.
+# The colours here repeat the constants in style.py; change both together.
+
+# Type: Inter where installed, else the nearest clean sans.
+font.family:        sans-serif
+font.sans-serif:    Inter, Helvetica Neue, Helvetica, Arial, DejaVu Sans
+font.size:          10
+text.color:         0b0b0b
+
+# Axes: no box, light horizontal gridlines only, grid behind the marks.
+axes.facecolor:     ffffff
+axes.edgecolor:     d7d7d6
+axes.linewidth:     0.8
+axes.spines.top:    False
+axes.spines.right:  False
+axes.spines.left:   False
+axes.spines.bottom: False
+axes.grid:          True
+axes.grid.axis:     y
+axes.axisbelow:     True
+axes.labelcolor:    52514e
+axes.labelsize:     10
+axes.titlesize:     10.5
+axes.titleweight:   medium
+axes.titlelocation: left
+axes.titlecolor:    0b0b0b
+axes.titlepad:      8
+axes.xmargin:       0.04
+# Accent first, muted second; more series than two belong in another figure.
+axes.prop_cycle:    cycler(color=["2a78d6", "b8b7ab", "52514e"])
+
+grid.color:         e6e6e6
+grid.linewidth:     0.8
+grid.linestyle:     -
+
+# Ticks: labels only, no tick marks.
+xtick.color:        52514e
+ytick.color:        52514e
+xtick.labelcolor:   52514e
+ytick.labelcolor:   52514e
+xtick.labelsize:    10
+ytick.labelsize:    10
+xtick.major.size:   0
+ytick.major.size:   0
+xtick.major.pad:    6
+ytick.major.pad:    6
+
+# Marks: 2 px lines, round ends, markers without edges.
+lines.linewidth:        2
+lines.solid_capstyle:   round
+lines.markersize:       8
+lines.markeredgewidth:  0
+errorbar.capsize:       0
+scatter.edgecolors:     none
+
+legend.frameon:     False
+legend.fontsize:    10
+legend.handletextpad: 0.4
+legend.columnspacing: 2.0
+
+figure.facecolor:   ffffff
+figure.dpi:         100
+savefig.dpi:        200
+savefig.facecolor:  ffffff
+savefig.bbox:       tight
+savefig.pad_inches: 0.15
