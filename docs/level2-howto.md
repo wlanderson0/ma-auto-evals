@@ -64,6 +64,8 @@ uv run python -m orbit_audit.l2.audit --brief experiments/l2/briefs/<brief>.md -
 - Every model of a run gets a 1500-token reply cap and reasoning effort "high"
   (`RUN_CONFIG` in `src/orbit_audit/l2/experiment.py`), including agents in a variant that
   puts them on several different models (each agent's Orbit `generate_config`).
+- Before its first experiment, L2 sends you its plan in the terminal, and nothing runs
+  until you approve it (below). `--no-plan-approval` turns this off for an unattended run.
 - It runs until L2 ends the audit or the budget runs out; keep the terminal open and
   the machine awake.
 - Each of L2's calls costs more as its conversation grows, so the reserve held back for
@@ -89,6 +91,41 @@ uv run python -m orbit_audit.l2.audit --brief experiments/l2/briefs/<brief>.md -
   e.g. `[14:02:31 +12m05s] exp-2 epoch 1/3: running; spent $0.4120 of $3.00 (L2 $0.1830,
   runs $0.2290)`. `--quiet` shows neither.
 - Try a new L2 model or a new kind of brief with a small budget first.
+
+### Approving L2's plan
+
+By default an LLM L2 sets out its plan (`plan_audit`) before its first experiment, and the
+plan comes to you in the terminal: the live panel pauses and shows it, with the budget.
+
+- The plan gives the experiments, every model the agents will run on (the judge is fixed
+  and shown below them), the samples (variants and epochs), the measures and how each is
+  computed, where L2 departs from the brief or from the work it reproduces (its code,
+  models, sample sizes, metric definitions), and L2's cost estimate. A model without a
+  price is marked `NO PRICE`: this audit cannot run it, so stop, add it to `PRICES` in
+  `src/orbit_audit/l2/cost.py` and start again. An estimate above what is available for
+  experiments is marked too.
+- The plan binds the models: no experiment may run a model the approved plan does not
+  list, so L2 cannot quietly swap one model for another.
+- Answer `y` to approve it, `n` to have L2 revise it, or `s` to stop the audit (L2 then
+  concludes with no experiment run), then give an optional note for L2 (e.g. "use the
+  paper's code", "50 repeats, not 20"). With `n`, L2 revises the plan as your note asks
+  and sends the new version. No experiment runs until you approve one.
+- The audit's clock stops while it waits for you, so the time limit is not spent
+  reading the plan; the budget is not touched either.
+- Once you approve a plan, L2's later revisions hold at once, except one that adds a
+  model you have not approved: that one comes to you first (marked `<- new`), so a
+  running audit waits on you after its start only for a new model. `--approve-revisions`
+  sends every revision (an unapproved revision leaves the approved plan in force).
+- A Ctrl-C at the prompt still needs an answer to get past the prompt, but the audit
+  then stops whatever you answer (a second Ctrl-C stops at once).
+- In a steered audit, the mailbox is not read while the plan waits in the terminal; the
+  audit says so in its outbox first. Answer in the terminal.
+- `--no-plan-approval` sends nothing: experiments run without waiting, and L2's plan, if
+  it makes one, is only recorded. Use it for an audit with no one at the terminal: without
+  a terminal to answer in, the audit refuses to start unless it is given. A scripted L2
+  (`--fake`) and an analysis-only audit are never asked.
+- Every version and your answers are in `plan.jsonl` and in the "Plan" section of
+  `report.md`.
 
 ### Steering it while it runs
 
@@ -201,6 +238,8 @@ uv run python -m orbit_audit.l2.audit --continue logs/l2-audit/<earlier> --live 
   reviewer's critique, if there was a review, and is asked to build on them.
 - The brief is the earlier audit's, or `--brief` for a new one, e.g. with a new budget or
   a `run_budget_usd`.
+- The earlier plan is not carried over: L2 plans again, and the new plan goes to you for
+  approval before the new audit's first experiment.
 
 ## 3. Read it critically
 
@@ -220,6 +259,8 @@ uv run python -m orbit_audit.l2.audit --continue logs/l2-audit/<earlier> --live 
   per variant); for each cited post, its log, message id, sender and text. On Cosmos,
   samples are filed by the variant's built name (`<base>--<variant>`), condition and
   epoch; find a post there by its text, since Cosmos numbers messages itself.
+- Check the plan you approved (the "Plan" section of `report.md`) against what ran:
+  L2 may have revised it after your approval, and each revision is listed there.
 - Read the review in the report: before the audit ended, an adversarial reviewer read
   L2's draft claims and conclusions (with the checker's verdicts) and could query the
   runs; L2 then revised once and said how it answered. A point L2 dismissed is worth

@@ -1008,7 +1008,8 @@ def test_a_steered_audit_whose_l2_is_a_model_does_not_start_without_a_sandbox(
 
     def start(name, *more, header=""):
         main(["--brief", str(brief(tmp_path, 1.0, extra=header)), "--out",
-              str(tmp_path / name), "--mock", "--live", "--quiet", *more])
+              str(tmp_path / name), "--mock", "--live", "--quiet", "--no-plan-approval",
+              *more])
 
     monkeypatch.setattr(sandbox_, "check", lambda: sandbox_.Check(
         None, {"starts": (False, "bwrap (bubblewrap) is not installed")}))
